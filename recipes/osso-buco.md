@@ -4,7 +4,7 @@ slug: osso-buco
 type: main
 status: to-try
 tags: [beef, italian, dutch-oven, braise, weekend-project, make-ahead, hosting]
-ingredients: [beef shank, chuck roast, flour, olive oil, butter, onion, carrot, celery, garlic, canned tomatoes, dry white wine, chicken stock, thyme, bay leaf, parsley, lemon, polenta, beef stock, milk, parmesan]
+ingredients: [beef shank, chuck roast, flour, olive oil, butter, onion, carrot, celery, garlic, canned tomatoes, dry red wine, chicken stock, thyme, bay leaf, parsley, lemon, polenta, beef stock, milk, parmesan]
 serves: 6
 time_minutes: 225
 prep_minutes: 10
@@ -63,7 +63,7 @@ For the Gremolata:
 Gritzer's notes: mince the vegetables finely so they melt into the sauce (a food processor is fine; add any liquid they release). If using store-bought broth, add about 2 teaspoons powdered gelatin to the broth and let it hydrate before using.
 
 ## Our version
-Daniel Gritzer's osso buco, made with White Oak Pastures bone-in beef shanks (2 lb) and a chuck roast (2 lb) cut into 2 to 3 inch chunks, so both cuts finish together. The sauce, oven temperature, and gremolata are Gritzer's. Serve over the house creamy polenta from [Picanha over Polenta](https://recipes.crews.fyi/r/picanha-over-polenta).
+Daniel Gritzer's osso buco, made with White Oak Pastures bone-in beef shanks (2 lb) and a chuck roast (2 lb) cut into 2 to 3 inch chunks, so both cuts finish together. The sauce, oven temperature, and gremolata are Gritzer's, with one change: we use a dry, medium-bodied red wine (Chianti, Cotes du Rhone, or Zinfandel) instead of the classic white, for a darker, richer sauce that suits the chuck. Serve over the house creamy polenta from [Picanha over Polenta](https://recipes.crews.fyi/r/picanha-over-polenta).
 
 For a 6:00 PM dinner, start around 12:30 PM so the pot can go into the oven by about 1:30 PM. Start checking the meat at 3:30 PM (2 hours). It is often ready around 4:30 PM (about 3 hours in the oven). Then rest the meat, skim the sauce, and make the polenta and gremolata. Serve at 6:00 PM.
 
@@ -82,11 +82,10 @@ The braise is even better the next day. You can cook it a day ahead, let it cool
 - [ ] 1 celery rib, minced (4 oz)
 - [x] 3 medium cloves garlic, minced, for the pot
 - [x] 1 (28 oz) can peeled whole tomatoes, seeded and drained, flesh crushed by hand
-- [ ] 1 cup dry white wine
+- [ ] 1 cup dry, medium-bodied red wine (Chianti, Cotes du Rhone, or Zinfandel)
 - [ ] 3/4 cup chicken stock or homemade beef stock, plus more as needed to nearly cover the meat
 - [ ] 3 fresh thyme sprigs
 - [x] 1 bay leaf
-- [ ] Optional: about 2 tsp powdered gelatin, if using store-bought stock
 - [ ] 2 tbsp flat-leaf parsley leaves and tender stems, finely minced
 - [ ] zest of 1 lemon, finely minced
 - [x] 6 medium cloves garlic, finely minced, for the gremolata
@@ -103,7 +102,7 @@ For the polenta (house batch from [Picanha over Polenta](https://recipes.crews.f
 1. Heat the oven to 325°F. Cut the chuck roast (2 lb) into 2 to 3 inch chunks. Pat the beef shanks (2 lb) and the chuck dry. Season all over with salt and black pepper. If you have kitchen twine, tie a length tightly around each shank so it holds its shape.
 2. Add the flour (1 cup) to a shallow bowl. In a large Dutch oven, heat the olive oil (1/4 cup) over medium-high heat until shimmering. Working in batches, lightly dredge the shanks and chuck in the flour, shake off the excess, and brown them in the pot without crowding, about 4 minutes per side. Lower the heat if it starts to scorch. Move browned pieces to a platter and repeat. Add more oil if the pot gets dry. A little overlap in the pot later is okay. If both cuts will not fit, use two pots and split the sauce.
 3. Add the butter (1 tbsp) to the Dutch oven, along with the onion (1 large, 12 oz, minced), carrots (2 medium, 6 oz, minced), celery (1 rib, 4 oz, minced), and garlic (3 medium cloves, minced). Cook, stirring, over medium-high heat until the vegetables are softened and just starting to turn a light golden color, about 6 minutes. Mince the vegetables finely so they melt into the sauce. A food processor is fine; add any liquid they release.
-4. Add the tomatoes (1 28 oz can, seeded and drained, flesh crushed by hand), dry white wine (1 cup), and chicken stock or homemade beef stock (3/4 cup). If using store-bought stock, you can add the powdered gelatin (about 2 tsp) to the stock and let it hydrate first. Return the meat and any juices to the pot. Arrange in as even a layer as possible. The liquid should nearly but not totally cover the meat; add more stock or water if it does not. Add the thyme (3 sprigs, tied in a bundle with kitchen twine) and the bay leaf (1). Bring to a simmer.
+4. Add the tomatoes (1 28 oz can, seeded and drained, flesh crushed by hand), dry red wine (1 cup), and chicken stock or homemade beef stock (3/4 cup). Return the meat and any juices to the pot. Arrange in as even a layer as possible. The liquid should nearly but not totally cover the meat; add more stock or water if it does not. Add the thyme (3 sprigs, tied in a bundle with kitchen twine) and the bay leaf (1). Bring to a simmer.
 5. Cut a piece of parchment paper to fit inside the pot, resting on the meat. Transfer the pot to the oven and cook for 2 hours. If you do not have parchment, set the Dutch oven lid slightly ajar.
 6. Meanwhile, make the gremolata: in a small bowl, stir together the parsley (2 tbsp, finely minced), lemon zest (zest of 1 lemon, finely minced), and garlic (6 medium cloves, finely minced). Set aside.
 7. At 2 hours, start checking the meat. Remove the parchment (or uncover) and keep cooking until a fork slides in easily, about 1 hour longer. Go by the fork, not the clock. If the chuck is tender before the shanks, lift out the chuck and keep cooking the shanks. If the pot gets too dry, add more stock or water; it should stay moist. During the last 20 minutes, stir in 1 to 2 tsp of the gremolata, depending on how strong you want the lemon and garlic flavor to be.
@@ -112,4 +111,5 @@ For the polenta (house batch from [Picanha over Polenta](https://recipes.crews.f
 10. Serve the shanks and chuck over the polenta, with the sauce spooned on top. Pass the remaining gremolata at the table. Offer small spoons for scooping the marrow from the bones.
 
 ## Notes
-- 2026-11-28 (via grok-bot): filed from Daniel Gritzer's Serious Eats osso buco, sent by crews. Our version uses 2 lb White Oak Pastures bone-in beef shanks and a 2 lb chuck roast cut into 2 to 3 inch chunks in place of Gritzer's 6 veal shanks (about 4 lb). Sauce amounts, 325°F timing (parchment lid 2 hours, then uncovered until fork-tender, about 1 hour more), gremolata, and the gelatin note are from the source. Thyme sprigs are tied in a bundle so the stems come out in one piece, carried over from feedback on the Beer Braised Short Ribs. Start checking at 2 hours; if the chuck is tender first, pull it and let the shanks keep going. Served with the house creamy polenta from picanha-over-polenta; those amounts are copied as written and serve 2, so a larger pot is needed for 6. The 6:00 PM dinner timeline (start around 12:30 PM) and the make-ahead reheat are in Our version. Frontmatter times are the source total (10 minutes prep, 3 hours 35 minutes cook, 3 hours 45 minutes total); searing both cuts takes more active time, which is why the same-day timeline starts earlier.
+- 2026-11-28 (via grok-bot): Our version uses 1 cup dry, medium-bodied red wine (Chianti, Cotes du Rhone, or Zinfandel) in place of Gritzer's dry white wine, same amount, for a darker, richer sauce that suits the chuck. This is our adaptation; the recipe is still credited to Daniel Gritzer and Serious Eats. Optional gelatin removed from Our version.
+- 2026-11-28 (via grok-bot): filed from Daniel Gritzer's Serious Eats osso buco, sent by crews. Our version uses 2 lb White Oak Pastures bone-in beef shanks and a 2 lb chuck roast cut into 2 to 3 inch chunks in place of Gritzer's 6 veal shanks (about 4 lb). Sauce amounts, 325°F timing (parchment lid 2 hours, then uncovered until fork-tender, about 1 hour more), and gremolata are from the source. Thyme sprigs are tied in a bundle so the stems come out in one piece, carried over from feedback on the Beer Braised Short Ribs. Start checking at 2 hours; if the chuck is tender first, pull it and let the shanks keep going. Served with the house creamy polenta from picanha-over-polenta; those amounts are copied as written and serve 2, so a larger pot is needed for 6. The 6:00 PM dinner timeline (start around 12:30 PM) and the make-ahead reheat are in Our version. Frontmatter times are the source total (10 minutes prep, 3 hours 35 minutes cook, 3 hours 45 minutes total); searing both cuts takes more active time, which is why the same-day timeline starts earlier.
