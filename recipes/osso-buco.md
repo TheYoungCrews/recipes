@@ -2,7 +2,7 @@
 title: Osso Buco
 slug: osso-buco
 type: main
-status: to-try
+status: favorite
 tags: [beef, italian, dutch-oven, braise, weekend-project, make-ahead, hosting]
 ingredients: [beef shank, chuck roast, flour, olive oil, butter, onion, carrot, celery, garlic, canned tomatoes, dry red wine, chicken stock, thyme, rosemary, parsley, lemon, red wine vinegar, polenta, beef stock, milk, parmesan]
 serves: 6
@@ -18,11 +18,13 @@ via: grok-bot
 input_type: web-page
 owner: Daniel Gritzer
 credit: "Daniel Gritzer"
-last_made:
-rating:
-cooks: 0
+last_made: 2026-11-29
+rating: 5
+cooks: 1
 ---
 Beef shanks and chuck roast braised with wine, tomatoes, and gremolata, from Daniel Gritzer.
+
+![Made 2026-11-29](photos/osso-buco-2026-11-29.jpg)
 
 ## Original
 
@@ -112,6 +114,7 @@ For the polenta (house batch from [Picanha over Polenta](https://recipes.crews.f
 10. Just before serving, stir a splash of balsamic or red wine vinegar into the sauce, to taste, a teaspoon at a time, tasting first. Serve the shanks and chuck over the polenta, with the sauce spooned on top. Pass the remaining gremolata at the table. Offer small spoons for scooping the marrow from the bones.
 
 ## Notes
+- 2026-11-29 (crews via grok-bot, 5/5): made for Sunday supper. Chianti in the braise, served over the house creamy polenta with parsley. The White Oak shank was one massive cross-cut piece (about 2 lb) braised alongside the chuck chunks. -> Our version updated: no
 - 2026-11-28 (via grok-bot): Our version now uses a few sprigs of rosemary and thyme with the red wine, in place of Gritzer's bay leaf and 3 thyme sprigs (no precise sprig count). The White Oak meat is very lean and grass-fed, so the oven stays at 325°F or lower, never raised, and the liquid stays at a bare simmer; start checking the chuck and shanks around 1 1/2 hours, then every 20 to 30 minutes. Just before serving, stir in a splash of balsamic or red wine vinegar to taste, a teaspoon at a time, tasting first (no fixed amount). The 6:00 PM timeline now has the first check around 3:00 PM.
 - 2026-11-28 (via grok-bot): Our version uses 1 cup dry, medium-bodied red wine (Chianti, Cotes du Rhone, or Zinfandel) in place of Gritzer's dry white wine, same amount, for a darker, richer sauce that suits the chuck. This is our adaptation; the recipe is still credited to Daniel Gritzer and Serious Eats. Optional gelatin removed from Our version.
 - 2026-11-28 (via grok-bot): filed from Daniel Gritzer's Serious Eats osso buco, sent by crews. Our version uses 2 lb White Oak Pastures bone-in beef shanks and a 2 lb chuck roast cut into 2 to 3 inch chunks in place of Gritzer's 6 veal shanks (about 4 lb). Sauce amounts, 325°F timing (parchment lid 2 hours, then uncovered until fork-tender, about 1 hour more), and gremolata are from the source. Thyme sprigs are tied in a bundle so the stems come out in one piece, carried over from feedback on the Beer Braised Short Ribs. Start checking at 2 hours; if the chuck is tender first, pull it and let the shanks keep going. Served with the house creamy polenta from picanha-over-polenta; those amounts are copied as written and serve 2, so a larger pot is needed for 6. The 6:00 PM dinner timeline (start around 12:30 PM) and the make-ahead reheat are in Our version. Frontmatter times are the source total (10 minutes prep, 3 hours 35 minutes cook, 3 hours 45 minutes total); searing both cuts takes more active time, which is why the same-day timeline starts earlier.
