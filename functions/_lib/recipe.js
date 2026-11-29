@@ -45,3 +45,20 @@ export function photoName(slug, date, existing = new Set()) {
   while (existing.has(n)) n = `${slug}-${date}-${i++}.jpg`;
   return n;
 }
+
+// A cook-form photo arrives as a JPEG data URL or raw base64. Check length first so a
+// multi-megabyte iPhone photo cannot stall the Worker on a single giant regex.
+export const COOK_PHOTO_MAX_CHARS = 6_000_000;
+export function parseCookPhoto(photo, maxChars = COOK_PHOTO_MAX_CHARS) {
+  if (photo == null || photo === "") return { photoB64: null };
+  let s = String(photo);
+  const prefix = "data:image/jpeg;base64,";
+  if (s.startsWith(prefix)) s = s.slice(prefix.length);
+  if (s.length > maxChars || !s.startsWith("/9j/")) return { error: "Photo must be a JPEG under ~4 MB." };
+  for (let i = 0; i < s.length; i++) {
+    const c = s.charCodeAt(i);
+    const ok = (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c === 43 || c === 47 || c === 61;
+    if (!ok) return { error: "Photo must be a JPEG under ~4 MB." };
+  }
+  return { photoB64: s };
+}

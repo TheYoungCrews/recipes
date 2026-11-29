@@ -1,7 +1,7 @@
 // node --test _system/tests/  (Node 20+). Mocked JWKS + GitHub; no network.
 import test from "node:test"; import assert from "node:assert/strict";
 import { verifyGoogleIdToken, whoFor, _resetCache } from "../../functions/_lib/auth.js";
-import { applyCook, photoName, todayNY } from "../../functions/_lib/recipe.js";
+import { applyCook, photoName, todayNY, parseCookPhoto } from "../../functions/_lib/recipe.js";
 import { commitCook } from "../../functions/_lib/github.js";
 
 const CID = "test-client.apps.googleusercontent.com";
@@ -68,6 +68,21 @@ test("applyCook: adds Notes section and missing fields", () => {
   assert.match(o, /^cooks: 1$/m); assert.match(o, /## Notes\n- 2026-10-14 \(crews via site, 3\/5\): ok/);
 });
 test("photoName dedupes", () => assert.equal(photoName("s", "2026-10-14", new Set(["s-2026-10-14.jpg", "s-2026-10-14-2.jpg"])), "s-2026-10-14-3.jpg"));
+test("parseCookPhoto accepts a JPEG data URL and raw base64", () => {
+  const b64 = "/9j/AAAA";
+  assert.equal(parseCookPhoto("data:image/jpeg;base64," + b64).photoB64, b64);
+  assert.equal(parseCookPhoto(b64).photoB64, b64);
+  assert.equal(parseCookPhoto("").photoB64, null);
+  assert.equal(parseCookPhoto(null).photoB64, null);
+});
+test("parseCookPhoto rejects non-JPEG, invalid alphabet, and oversize on length first", () => {
+  assert.equal(parseCookPhoto("data:image/png;base64,iVBOR").error, "Photo must be a JPEG under ~4 MB.");
+  assert.equal(parseCookPhoto("/9j/AA*A").error, "Photo must be a JPEG under ~4 MB.");
+  const huge = "/9j/" + "A".repeat(6_000_000);
+  const t0 = Date.now();
+  assert.equal(parseCookPhoto(huge).error, "Photo must be a JPEG under ~4 MB.");
+  assert.ok(Date.now() - t0 < 50);
+});
 test("todayNY uses New York date", () => assert.equal(todayNY(new Date("2026-10-15T02:30:00Z")), "2026-10-14"));
 
 test("commitCook builds one commit with photo + recipe, retries on race", async () => {
@@ -222,4 +237,14 @@ test("ai budget caps asks and neurons under free allocation", async () => {
   const m2 = new Map(), kv2 = { get: async k => m2.get(k) ?? null, put: async (k, v) => m2.set(k, v) };
   assert.ok(await reserve(kv2, MAX_NEURONS - 1, 0)); assert.equal(await reserve(kv2, 5, 0), null);
   assert.ok(MAX_NEURONS < 10000 && MAX_TOKENS <= 400 && neurons(4000, 400) < 40);
+});
+
+import { onRequestPost as cookPost } from "../../functions/api/cook.js";
+test("POST /api/cook rejects an oversize photo with JSON and does not call GitHub", async () => {
+  const env = { GITHUB_TOKEN: "x", SESSION_SECRET: "s", COOKS_ETH: "0xabc=crews" };
+  const cookie = (await makeSession("s", "crews")).split(";")[0];
+  const photo = "data:image/jpeg;base64,/9j/" + "A".repeat(6_000_000);
+  const res = await cookPost({ request: new Request("https://recipes.crews.fyi/api/cook", { method: "POST", headers: { "content-type": "application/json", cookie }, body: JSON.stringify({ slug: "osso-buco", rating: 5, photo }) }), env });
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "Photo must be a JPEG under ~4 MB.");
 });

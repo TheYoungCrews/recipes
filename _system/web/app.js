@@ -119,11 +119,29 @@ function loadGsi(clientId){
 }
 const stars=(el,v)=>{$$(".rate button",el).forEach((b,i)=>{const n=i+1;b.style.color="";b.style.background="";
   b.className=v>=n?"f":v>=n-.5?"h":""});$(".rv",el).textContent=v?`${v}/5`:"";};
+// Keep the JSON body well under the /api/cook ~4 MB cap. A 12 MP iPhone photo as a data URL is ~5-6 MB and can fail the request before the server can answer with JSON.
+const COOK_PHOTO_MAX = 1800000; // ~1.3 MB JPEG, in line with existing cook photos
+function loadBitmap(file){
+  return createImageBitmap(file,{imageOrientation:"from-image"}).catch(()=>createImageBitmap(file)).catch(()=>new Promise((ok,no)=>{
+    const url=URL.createObjectURL(file), im=new Image();
+    im.onload=()=>{URL.revokeObjectURL(url);ok(im)};
+    im.onerror=()=>{URL.revokeObjectURL(url);no(new Error("read"))};
+    im.src=url;
+  }));
+}
+function encodePhoto(img, side, quality){
+  const k=Math.min(1,side/Math.max(img.width||1,img.height||1,1));
+  const c=document.createElement("canvas");
+  c.width=Math.max(1,Math.round((img.width||1)*k));c.height=Math.max(1,Math.round((img.height||1)*k));
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  let data=c.toDataURL("image/jpeg",quality);
+  for(let q=quality;data.length>COOK_PHOTO_MAX&&q>0.45;q-=0.12) data=c.toDataURL("image/jpeg",q);
+  if(data.length>COOK_PHOTO_MAX&&side>720) return encodePhoto(img,Math.round(side*0.72),0.72);
+  if(data.length>COOK_PHOTO_MAX||!data.startsWith("data:image/jpeg;base64,/9j/")) throw new Error("too-big");
+  return data;
+}
 function resize(file){
-  return createImageBitmap(file,{imageOrientation:"from-image"}).catch(()=>createImageBitmap(file)).then(img=>{
-    const k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");
-    c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
-    return c.toDataURL("image/jpeg",.84)});
+  return loadBitmap(file).then(img=>encodePhoto(img,1600,.84));
 }
 $$("form.cook").forEach(f=>{
   f.hidden=false;   // plain /r/<slug> pages ship it hidden so the page reads fine without JavaScript
@@ -144,7 +162,7 @@ $$("form.cook").forEach(f=>{
   }
   $$(".rate button",f).forEach(b=>b.addEventListener("click",()=>{const n=+b.dataset.v;val=val===n?n-.5:n;if(val<1)val=n;stars(f,val);save.disabled=false;getCfg();loadUsed()}));
   async function usePhoto(file){if(!file)return;if(!/^image\//.test(file.type||"")&&!/\.(heic|heif|jpe?g|png|webp|gif)$/i.test(file.name||""))return say("That's not a photo.");say("Shrinking photo…");
-    try{photo=await resize(file);$(".pv img",f).src=photo;$(".pv",f).hidden=false;say("")}catch(err){say("Couldn't read that photo.")}}
+    try{photo=await resize(file);$(".pv img",f).src=photo;$(".pv",f).hidden=false;say("")}catch(err){photo=null;$(".pv",f).hidden=true;say(err&&err.message==="too-big"?"That photo is still too large after shrinking. Try a tighter crop.":"Couldn't read that photo.")}}
   $("input[type=file]",f).addEventListener("change",e=>usePhoto(e.target.files[0]));
   // Drag a photo anywhere onto the Cooked it form
   let dz=0;const hasFile=e=>[...(e.dataTransfer&&e.dataTransfer.types||[])].includes("Files");
@@ -155,13 +173,15 @@ $$("form.cook").forEach(f=>{
   $(".px",f).addEventListener("click",()=>{photo=null;$(".pv",f).hidden=true;$("input[type=file]",f).value=""});
   async function send(siwe){
     say("Saving…");save.disabled=true;
+    try{
     const t=tok(),h={"content-type":"application/json"};if(t)h.authorization="Bearer "+t;
     const used=[...f.querySelectorAll(".used input[type=checkbox]")];
     const payload={slug:f.dataset.slug,rating:val,note:$("textarea",f).value,photo,siwe:siwe||undefined};
     if(used.length) payload.remove=used.filter(x=>x.checked).map(x=>x.value);
     const r=await fetch("/api/cook",{method:"POST",credentials:"same-origin",headers:h,
       body:JSON.stringify(payload)}).catch(()=>null);
-    const j=r?await r.json().catch(()=>({})):{};
+    const raw=r?await r.text().catch(()=>""):"";
+    let j={}; try{j=raw?JSON.parse(raw):{}}catch(e){}
     if(r&&r.status===401){sessionStorage.removeItem("gid");save.disabled=false;f.dataset.want=1;return ask()}
     if(!r||!r.ok){save.disabled=false;return say(j.error||"Couldn't save. Try again?")}
     $(".gsi",f).innerHTML="";
@@ -170,6 +190,7 @@ $$("form.cook").forEach(f=>{
     const art=f.closest("article"),d=art&&$(".diary",art);if(d){$(".diary-empty",d)?.remove();const row=document.createElement("div");
       row.innerHTML=`<span>today</span><div><b>${j.who}</b>: ${val}/5 ${$("textarea",f).value.replace(/[<&]/g,"")}</div>`;d.prepend(row)}
     shareAfter(j.who);
+    }catch(e){save.disabled=false;return say("Couldn't save. Try again?")}
   }
   // Right after a rating: a Share to story button with the stars and note on the card (share.js draws and shares it)
   function shareAfter(who){

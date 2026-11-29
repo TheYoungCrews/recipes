@@ -2,7 +2,7 @@ import { verifyGoogleIdToken, whoFor } from "../_lib/auth.js";
 import { verifySiwe, siweDomainFor } from "../_lib/siwe.js";
 import { readSessionFull, renewCookies } from "../_lib/session.js";
 import { commitCook } from "../_lib/github.js";
-import { todayNY } from "../_lib/recipe.js";
+import { todayNY, parseCookPhoto } from "../_lib/recipe.js";
 const out = (status, body) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
 export async function onRequestPost({ request, env }) {
@@ -36,11 +36,9 @@ export async function onRequestPost({ request, env }) {
   if (Array.isArray(b.remove)) {
     remove = b.remove.map(x => String(x).replace(/\s+/g, " ").trim()).filter(Boolean).slice(0, 80);
   }
-  let photoB64 = null;
-  if (b.photo) {
-    photoB64 = String(b.photo).replace(/^data:image\/jpeg;base64,/, "");
-    if (!/^[A-Za-z0-9+/=]+$/.test(photoB64) || photoB64.length > 6_000_000 || !photoB64.startsWith("/9j/")) return out(400, { error: "Photo must be a JPEG under ~4 MB." });
-  }
+  const parsed = parseCookPhoto(b.photo);
+  if (parsed.error) return out(400, { error: parsed.error });
+  const photoB64 = parsed.photoB64;
   try {
     const r = await commitCook({ token: env.GITHUB_TOKEN, repo: env.GITHUB_REPO || "TheYoungCrews/recipes", slug, who, date: todayNY(), rating, note, photoB64, remove });
     const res = out(200, { ok: true, who, date: todayNY(), commit: r.sha.slice(0, 7), inventory: r.inventory || { removed: [], subtracted: [] } });
