@@ -148,6 +148,7 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - blackberry wine sausage links (White Oak Pastures)
 - ground chicken (White Oak Pastures, 2)
 - Argentine red shrimp
+- sablefish
 - ground lamb
 - wild blueberries
 - large clear ice cubes
