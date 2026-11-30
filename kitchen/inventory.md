@@ -112,7 +112,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - kale
 - broccolini (leftover)
 - Monterey Jack
-- gateau basque
 - salsa
 - olives
 - capers
