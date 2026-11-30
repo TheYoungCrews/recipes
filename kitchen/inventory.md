@@ -141,7 +141,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - Triple Threat ground multi-species blend (White Oak Pastures, 2)
 - bone-in ribeye steak (White Oak Pastures)
 - chuck eye steak (White Oak Pastures)
-- chuck roast (White Oak Pastures)
 - osso buco beef shanks (White Oak Pastures)
 - sage breakfast sausage (White Oak Pastures, 2)
 - pork bratwurst links (White Oak Pastures)
