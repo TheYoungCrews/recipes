@@ -136,6 +136,7 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - thyme sprigs
 - lemons
 - shredded gruyère cheese
+- barramundi
 
 ## Freezer
 - Triple Threat ground multi-species blend (White Oak Pastures, 2)
