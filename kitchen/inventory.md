@@ -114,7 +114,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - salsa
 - olives
 - capers
-- cornichons
 - ketchup
 - mustard
 - red pepper pesto
