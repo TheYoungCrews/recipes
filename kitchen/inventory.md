@@ -12,7 +12,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - kidney beans
 - coconut milk (full fat)
 - whole tomatoes
-- pumpkin puree
 - lentil stew
 - turmeric ginger bone broth
 - canned tuna
