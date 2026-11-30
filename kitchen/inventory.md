@@ -159,7 +159,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - grand marnier
 
 ## New
-- fully cooked bratwurst
 - angostura bitters
 - ipa
 - pinch of nutmeg
