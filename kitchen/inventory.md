@@ -145,7 +145,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - pork bratwurst links (White Oak Pastures)
 - blackberry wine sausage links (White Oak Pastures)
 - ground chicken (White Oak Pastures, 2)
-- chicken nuggets (Bare)
 - Argentine red shrimp
 - ground lamb
 - wild blueberries
