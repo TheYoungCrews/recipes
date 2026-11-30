@@ -99,7 +99,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - whole milk
 - butter (Kerrygold)
 - heavy cream
-- eggs
 - Greek yogurt
 - cottage cheese
 - pepper jack (shredded)
