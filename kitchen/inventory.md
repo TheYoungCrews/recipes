@@ -126,7 +126,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - ginger beer (zero sugar)
 - spiced cranberry syrup
 - lemon juice
-- Heineken
 - Coca-Cola
 - fresh ginger
 - picanha steaks
