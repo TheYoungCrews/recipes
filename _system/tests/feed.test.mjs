@@ -40,6 +40,20 @@ test("events include an addition and a rating, newest first", () => {
   assert.match(ev[1].note, /weeknight steak/i);
 });
 
+test("personal notes filed via grok-bot still appear in the cook diary", () => {
+  const item = recipe({
+    notes: "- 2026-11-29 (crews via grok-bot, 5/5): made for Sunday supper. Chianti in the braise. -> Our version updated: no\n- 2026-11-28 (via grok-bot): filed from Serious Eats, sent by crews.\n- 2026-11-28 (grok-bot): herbs and gentle heat notes.\n",
+  });
+  const diary = parse(`site_render.recipe_parts(${JSON.stringify(item)})["diary"]`);
+  assert.equal(diary.length, 1);
+  assert.equal(diary[0].who, "Crews");
+  assert.equal(diary[0].rating, "5");
+  assert.match(diary[0].text, /Sunday supper/i);
+  assert.doesNotMatch(diary[0].text, /Our version updated/i);
+  const ev = parse(`feed.events(${JSON.stringify([item])})`);
+  assert.ok(ev.some(e => e.kind === "rated" && /Sunday supper/i.test(e.note)));
+  assert.doesNotMatch(JSON.stringify(ev), /filed from Serious Eats|herbs and gentle heat/i);
+});
 test("agent notes, unrated diary lines, retired recipes and emails stay out", () => {
   const items = [
     recipe({ status: "retired", notes: "- 2026-11-10 (crews via site, 5/5): secret\n" }),

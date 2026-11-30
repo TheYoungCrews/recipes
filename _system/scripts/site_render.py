@@ -185,7 +185,8 @@ def recipe_parts(r):
         if not m: continue
         who = (m.group(3) or "").lower()
         person = re.match(r"(crews|anna)\b", who)
-        if not person or "filed" in who or "grok" in who: continue
+        # Keep personal crews/anna notes, even when filed by grok-bot. Hide agent-only lines like "(via grok-bot)" or "(grok-bot)".
+        if not person or "filed" in who: continue
         raw = m.group(4)
         rate = re.search(r"(\d(?:\.\d)?)/5", who) or re.search(r"(\d(?:\.\d)?)\s*/\s*5", raw)
         pm = re.search(r"(photos/[\w.-]+\.(?:jpe?g|png|webp))", raw, re.I)
