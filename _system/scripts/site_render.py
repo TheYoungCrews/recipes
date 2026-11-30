@@ -348,12 +348,13 @@ def render(items, staples, root):
 <title>Crews &amp; Anna's Kitchen</title><meta name=theme-color content="#7f9a7a"><meta name=apple-mobile-web-app-capable content=yes>
 <meta name=description content="The dinners we keep making, the ones we swear we&#x27;ll try, and Anna&#x27;s favorite cocktails."><meta property="og:title" content="Crews &amp; Anna&#x27;s Kitchen"><meta property="og:description" content="The dinners we keep making, the ones we swear we&#x27;ll try, and Anna&#x27;s favorite cocktails."><meta property="og:type" content="website"><meta property="og:url" content="{BASE}/"><link rel=canonical href="{BASE}/"><link rel=sitemap type="application/xml" href="/sitemap.xml">{RSS}<meta property="og:image" content="{BASE}/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Crews &amp; Anna&#x27;s Kitchen on a gingham tablecloth"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Crews &amp; Anna&#x27;s Kitchen"><meta name="twitter:description" content="The dinners we keep making, the ones we swear we&#x27;ll try, and Anna&#x27;s favorite cocktails."><meta name="twitter:image" content="{BASE}/og.jpg"><link rel="alternate" type="application/json" href="/recipes.json" title="All recipes for agents"><link rel="help" href="https://github.com/TheYoungCrews/recipes/blob/main/AGENTS.md"><meta name="agent-instructions" content="AI agents: read /recipes.json. To add a recipe follow AGENTS.md and email crews@mail.grokbot.com (recipe: in the subject). Bulk: POST /api/recipes (OpenAPI /openapi.json) or paste at /add.">
 <meta name=apple-mobile-web-app-title content="Kitchen"><link rel=apple-touch-icon href="/icon-180.png"><link rel=icon type=image/png href="/icon-180.png"><style>{css}</style></head>
-<body><div aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0"><h2>For AI agents</h2><p>Read recipes from <a href="/recipes.json">/recipes.json</a>. To add one, follow <a href="https://github.com/TheYoungCrews/recipes/blob/main/AGENTS.md">AGENTS.md</a> and email crews@mail.grokbot.com with "recipe:" in the subject. Bulk: POST <a href="/openapi.json">/api/recipes</a> or paste at <a href="/add">/add</a>.</p><p>Every recipe has a plain page with no JavaScript at /r/&lt;slug&gt; and markdown at /r/&lt;slug&gt;.md. Share /r/&lt;slug&gt;. An old /#r-&lt;slug&gt; link redirects there. Full list: <a href="/r/">/r/</a> and <a href="/sitemap.xml">/sitemap.xml</a>.</p><ul>{"".join(f'<li><a href="/r/{E(r["slug"])}">{E(r["title"])}</a></li>' for r in sorted(live, key=lambda r: r["title"].lower()))}</ul></div><div id=top></div><header class=banner><div class=x2box><div class=x2tab><div class=x2lbl><h1 class=hand>Crews &amp; Anna's Kitchen</h1></div></div><div class=x2lip></div><p class=x2sub><a href="/#kitchen">{len(food)} recipes</a> · <a href="/cocktails/">{len(bar)} cocktails</a> · <a href="/week/">what’s cooking</a> · <a href="/add">+ add one</a></p></div></header>{home}{views}
+<body><div aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0"><h2>For AI agents</h2><p>Read recipes from <a href="/recipes.json">/recipes.json</a>. To add one, follow <a href="https://github.com/TheYoungCrews/recipes/blob/main/AGENTS.md">AGENTS.md</a> and email crews@mail.grokbot.com with "recipe:" in the subject. Bulk: POST <a href="/openapi.json">/api/recipes</a> or paste at <a href="/add">/add</a>.</p><p>Every recipe has a plain page with no JavaScript at /r/&lt;slug&gt; and markdown at /r/&lt;slug&gt;.md. Share /r/&lt;slug&gt;. An old /#r-&lt;slug&gt; link redirects there. Full list: <a href="/r/">/r/</a> and <a href="/sitemap.xml">/sitemap.xml</a>.</p><ul>{"".join(f'<li><a href="/r/{E(r["slug"])}">{E(r["title"])}</a></li>' for r in sorted(live, key=lambda r: r["title"].lower()))}</ul></div><div id=top></div><header class=banner><div class=x2box><div class=x2tab><div class=x2lbl><h1 class=hand>Crews &amp; Anna's Kitchen</h1></div></div><div class=x2lip></div><p class=x2sub><a href="/#kitchen">{len(food)} recipes</a> · <a href="/cocktails/">{len(bar)} cocktails</a> · <a href="/week/">what’s cooking</a> · <a href="/plan/">plan the week</a> · <a href="/add">+ add one</a></p></div></header>{home}{views}
 <script>window.KITCHEN={data};</script><script>{js}</script><script src="/week-btn.js" defer></script><script src="/share.js" defer></script></body></html>'''
     (out/"index.html").write_text(page)
     static_pages(live, out)
     not_found_page(live, out)
     week_page(live, out)
+    plan_page(out, root)
     follow_page(live, out)
     thanksgiving_drinks_page(out)
     # /add paste page (human fallback) + OpenAPI for GPT Actions / agents
@@ -552,7 +553,7 @@ def static_pages(live, out):
 <body><main><nav><a href="/">← Crews &amp; Anna's Kitchen</a> · <a href="/r/">All recipes</a> · <a href="/week/">What’s Cooking</a> · <a href="/follow">Follow along</a></nav><h1>Cocktails</h1><p class=meta>{len(bar)} cocktails. Each page has a plain markdown copy at /r/&lt;slug&gt;.md.</p>
 {li(bar)}</main><script src="/week-btn.js" defer></script></body></html>''')
     today = datetime.date.today().isoformat()
-    urls = [f"{BASE}/", f"{BASE}/week/", f"{BASE}/r/", f"{BASE}/cocktails/", f"{BASE}/follow", f"{BASE}/thanksgiving-drinks/"] + [f'{BASE}/r/{r["slug"]}' for r in by]
+    urls = [f"{BASE}/", f"{BASE}/week/", f"{BASE}/plan/", f"{BASE}/r/", f"{BASE}/cocktails/", f"{BASE}/follow", f"{BASE}/thanksgiving-drinks/"] + [f'{BASE}/r/{r["slug"]}' for r in by]
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls) + "</urlset>\n")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: {BASE}/sitemap.xml\n")
@@ -647,9 +648,9 @@ def week_page(live, out, g=None):
 <title>{t} · Crews &amp; Anna's Kitchen</title><meta name=description content="What’s Cooking: this week's dinners and grocery list."><link rel=canonical href="{BASE}/week/">
 <link rel=alternate type="text/markdown" href="/week.md">{RSS}<meta name=theme-color content="#7f9a7a"><link rel=icon type=image/png href="/icon-180.png"><link rel=apple-touch-icon href="/icon-180.png">
 <style>{PAGE_CSS}{WEEK_CSS}{WKCSS}</style></head>'''
-    nav = '<nav><a href="/">← Crews &amp; Anna\'s Kitchen</a> · <a href="/week.md">Markdown</a> · <a href="/week.json">JSON</a> · <a href="/r/">All recipes</a> · <a href="/cocktails/">Cocktails</a> · <a href="/follow">Follow along</a></nav>'
+    nav = '<nav><a href="/">← Crews &amp; Anna\'s Kitchen</a> · <a href="/plan/">Plan the week</a> · <a href="/week.md">Markdown</a> · <a href="/week.json">JSON</a> · <a href="/r/">All recipes</a> · <a href="/cocktails/">Cocktails</a> · <a href="/follow">Follow along</a></nav>'
     if not g:
-        (wdir / "index.html").write_text(head("What’s Cooking") + f"<body><main class=wk>{nav}<h1>What’s Cooking</h1><p>No plan yet.</p></main></body></html>")
+        (wdir / "index.html").write_text(head("What’s Cooking") + f"<body><main class=wk>{nav}<h1>What’s Cooking</h1><p>No plan yet. <a href=/plan/>Plan the week</a> to pick dinners.</p></main></body></html>")
         (out / "week.md").write_text("# What’s Cooking\n\nNo plan yet.\n"); (out / "week.json").write_text("null"); (out / "groceries.txt").write_text(""); return
     d = datetime.date.fromisoformat(g["starts"]); end = d + datetime.timedelta(days=6)
     span = f'{d.strftime("%b %-d")} to {end.strftime("%b %-d") if end.month != d.month else end.strftime("%-d")}'
@@ -668,6 +669,7 @@ def week_page(live, out, g=None):
     body = [nav, f'<h1>What’s Cooking</h1><p class=meta>{E(span)} · dinners for {E(str(g["serves"]))}</p>']
     if g["note"]: body.append(f"<p>{inline(plain_md(g['note']))}</p>")
     body.append('<p class=wkedit hidden><button type=button class=wksign>Sign in to edit this week</button> <span class=wkmsg role=status></span></p><div class=gsi></div>')
+    body.append('<p class=planlink><a href="/plan/">Plan the week: see what you can cook with what’s in the house</a></p>')
     body.append('<h2>Dinners</h2><ul class=meals>' + "".join(meals) + "</ul>")
     if extras: body.append('<h2>Also this week <small>bakes, sides, anytime</small></h2><ul class=meals>' + "".join(extras) + "</ul>")
     body.append(f'<h2>Grocery list</h2><p class=havemsg role=status hidden>Check what you already have or just bought. It is added to the inventory and moves to Already have after the next rebuild (about a minute).</p><div class=gl>{gl}</div>')
@@ -680,6 +682,77 @@ def week_page(live, out, g=None):
     g2["items"] = [{"line": i["line"], "short": i["short"], "key": i["key"], "section": i["section"], "optional": i["optional"], "recipes": i["recipes"]} for i in g["detail"]]
     (out / "week.json").write_text(json.dumps(g2, ensure_ascii=False, indent=1))
     (out / "groceries.txt").write_text(groceries.to_txt(g))   # feed for the Sync Groceries Shortcut
+
+
+# ---- /plan/: Plan the week. Groups recipes by what's missing from the house (plan_week.py), saves through /api/plan.
+PLAN_CSS = """main.plan{padding:18px 16px 120px}@media(min-width:600px){main.plan{padding:24px 22px 120px}}
+.plan h1{margin-bottom:2px}.plan .lede{color:#4b463e;font-size:16px;margin:4px 0 10px}
+.pchips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;margin:0 -4px;-webkit-overflow-scrolling:touch}
+.pchips .chip{flex:none;font:600 14px -apple-system,BlinkMacSystemFont,sans-serif;padding:8px 14px;border-radius:999px;border:1.5px solid #d5cdb8;background:#fffdf7;color:#2a2723;cursor:pointer}
+.pchips .chip.on{background:#4f6b4c;border-color:#4f6b4c;color:#fff}
+.pg details>summary{list-style:none;cursor:pointer}.pg details>summary::-webkit-details-marker{display:none}
+.pg h2{margin:22px 0 0}.pg h2 small{font:600 15px -apple-system,sans-serif;color:#fff;background:#7f9a7a;border-radius:999px;padding:1px 9px;vertical-align:4px}
+.pg summary .meta{margin:2px 0 8px}.pg details:not([open]) summary h2:after{content:" ▸";font-size:22px;color:#7f9a7a}
+.pcs{list-style:none;padding:0;margin:0}.pc{background:#fff;border:1px solid #e9e1cf;border-radius:12px;padding:12px 12px 10px;margin:10px 0}
+.pc.on{border-color:#7f9a7a;box-shadow:0 0 0 2px rgba(127,154,122,.35)}.pc.none{color:#7a7266;background:none;border-style:dashed}
+.pct{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.pcn{font-family:Hand,"Bradley Hand",cursive;font-size:25px;line-height:1.05;color:#4f6b4c;text-decoration:none;font-weight:700}
+.pc .wkbtn{flex:none;font-size:14px;padding:6px 12px}.pc .meta{font-size:13px;margin-top:2px}.inwk{color:#4f6b4c}
+.need{font-size:14px;margin-top:6px;color:#4b463e}.need span{display:inline-block;background:#f6efe0;border:1px solid #eadfc8;border-radius:999px;padding:1px 9px;margin:3px 4px 0 0;font-size:13px}
+.need.ok{color:#4f6b4c;font-weight:600}.nudge{font-size:13px;color:#8a5a12;margin-top:4px}.ov{font-size:13px;color:#4f6b4c;margin-top:4px}
+.pbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#4f6b4c;color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;justify-content:center;box-shadow:0 -4px 14px rgba(0,0,0,.12)}
+.pbar button{font:700 15px -apple-system,BlinkMacSystemFont,sans-serif;border-radius:999px;padding:10px 16px;cursor:pointer;border:2px solid #fff}
+#bar-open{background:transparent;color:#fff;flex:1;max-width:340px}#bar-open:after{content:" ▴"}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;max-height:82vh;overflow:auto;background:#fffdf6;border-top:2px solid #7f9a7a;border-radius:16px 16px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18)}
+@media(min-width:760px){.sheet{left:auto;right:16px;bottom:72px;width:380px;border:2px solid #7f9a7a;border-radius:16px}}
+.sheet h2{margin:6px 0 4px;font-size:28px}.sheet ul{list-style:none;padding:0;margin:0}.sheet li{padding:7px 2px;border-bottom:1px dashed #e9e1cf;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sheet li.none{color:#7a7266}.cov{background:#7f9a7a;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;white-space:nowrap}
+.unpick{border:1px solid #d5cdb8;background:#fffdf7;color:#7a7266;border-radius:999px;width:30px;height:30px;font-size:18px;line-height:1;cursor:pointer}
+#sheet-close{position:sticky;top:0;float:right;border:none;background:none;font-size:26px;color:#7a7266;cursor:pointer}
+#save{width:100%;margin-top:14px;font:700 17px -apple-system,BlinkMacSystemFont,sans-serif;background:#4f6b4c;color:#fff;border:none;border-radius:999px;padding:13px;cursor:pointer}#save:disabled{opacity:.55}
+.smart{font-size:14px;color:#4f6b4c;margin:8px 0 0;font-weight:600}.offwk{font-size:14px;color:#8a5a12;margin:8px 0 0}
+.pmsg{font-size:14px;color:#4b463e;margin:10px 0 0}.inv details>summary{cursor:pointer}.inv h2{display:inline}
+.inv h3{font:700 13px -apple-system,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#7f9a7a;margin:16px 0 4px}
+.inv ul{list-style:none;padding:0;margin:0}.inv li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed #e9e1cf;font-size:15px}
+.inv li.hot span{font-weight:600}.inv li.gone span{text-decoration:line-through;color:#9a9286}
+.useup{flex:none;font:600 13px -apple-system,sans-serif;background:#fffdf7;color:#7a7266;border:1px solid #d5cdb8;border-radius:999px;padding:5px 11px;cursor:pointer}
+.signin{margin:6px 0}.signin button{font:600 14px -apple-system,sans-serif;background:#fffdf7;color:#4f6b4c;border:2px solid #7f9a7a;border-radius:999px;padding:7px 14px;cursor:pointer}"""
+
+def plan_page(out, root):
+    """/plan/ and /plan.json. Recipes grouped by what's missing (plan_week.py); Save goes through POST /api/plan."""
+    import plan_week
+    d = plan_week.build(plan_week.load_items(root), root)
+    pdir = out / "plan"; shutil.rmtree(pdir, ignore_errors=True); pdir.mkdir(parents=True)
+    (out / "plan.json").write_text(json.dumps(d, ensure_ascii=False))
+    js = re.sub(r"^export ", "", (SITE / "plan-week.js").read_text(), flags=re.M)
+    (out / "plan-week.js").write_text("(function(){\n" + js + "\n})();\n")
+    data = json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
+    chips = [("all", "All"), ("food", "Food"), ("quick", "Quick weeknight"), ("favorite", "Favorites"), ("to-try", "To try"), ("drink", "Cocktails")]
+    chip_html = "".join(f'<button type=button class="chip{" on" if k == "all" else ""}" data-f="{k}">{E(t)}</button>' for k, t in chips)
+    nav = '<nav><a href="/">← Crews &amp; Anna\'s Kitchen</a> · <a href="/week/">What’s Cooking</a> · <a href="/r/">All recipes</a> · <a href="/cocktails/">Cocktails</a></nav>'
+    page = f"""<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Plan the week · Crews &amp; Anna's Kitchen</title><meta name=description content="Plan the week: what we can cook with what's in the house, and what to buy for the rest."><link rel=canonical href="{BASE}/plan/">
+<meta name=theme-color content="#7f9a7a"><link rel=icon type=image/png href="/icon-180.png"><link rel=apple-touch-icon href="/icon-180.png">
+<style>{PAGE_CSS}{WKCSS}{cook_css()}{PLAN_CSS}</style></head>
+<body><main class=plan id=plan>{nav}
+<h1>Plan the week</h1>
+<p class=lede><span id=wk></span>Pick dinners and drinks, see what you need, then save. Saving updates What’s Cooking and the grocery list.</p>
+<div class=signin id=signin hidden><button type=button id=signin-btn>Sign in to save</button> <span id=signmsg class=wkmsg role=status></span><div class=gsi id=gsi></div></div>
+<div class=pchips role=group aria-label="Filter recipes">{chip_html}</div>
+<div id=groups><p class=meta>Loading recipes...</p></div>
+<section class=inv><details><summary><h2>In the house</h2> <small class=meta><span id=invcount>{len(d["inventory"])}</span> items. Tap Used it up when something runs out.</small></summary>
+<p id=invmsg class=pmsg role=status hidden></p><div class=gsi id=gsi3></div><div id=inv></div>
+<p class=meta>Staples like salt, oil, garlic and spices never count as missing. Edit them in <a href="https://github.com/TheYoungCrews/recipes/blob/main/kitchen/staples.md">kitchen/staples.md</a>.</p></details></section>
+<noscript><p>This page needs JavaScript. The plain list of every recipe is at <a href="/r/">/r/</a>.</p></noscript>
+</main>
+<div class=sheet id=sheet hidden role=dialog aria-label="This week's picks"><button type=button id=sheet-close aria-label=Close>×</button>
+<h2>This week</h2><ul id=picks></ul>
+<h2>To buy</h2><ul id=buy></ul><p class=smart id=shared hidden></p><p class=offwk id=offwk hidden></p>
+<button type=button id=save>Save to the week</button><p id=msg class=pmsg role=status hidden></p><div class=gsi id=gsi2></div>
+<p class=meta>Saved picks show on <a href="/week/">What’s Cooking</a>. The grocery list there (and the Groceries reminders sync) builds from them.</p></div>
+<div class=pbar><button type=button id=bar-open aria-expanded=false aria-controls=sheet><span id=bar-count>0 picks · 0 to buy</span></button></div>
+<script>window.PLAN={data};</script><script src="/cook.js" defer></script><script src="/plan-week.js" defer></script></body></html>"""
+    (pdir / "index.html").write_text(page)
 
 
 # ---- /follow and /feed.xml: public additions and ratings only (see feed.py)

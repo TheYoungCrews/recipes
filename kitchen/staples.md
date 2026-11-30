@@ -44,3 +44,4 @@ Seeded from the two briefs; Crews/Anna to correct. Optional usual store after ` 
 - fresh rosemary (backyard plant, never runs out)
 - cinnamon
 - sugar
+- ice

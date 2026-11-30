@@ -70,6 +70,10 @@ None of these fire the instant you check a box. Pick one:
 
 Turn on Run Immediately after you have tested the shortcut by hand, so it does not ask each time.
 
+## 4. Used it up on Plan the week
+
+Signed in on https://recipes.crews.fyi/plan/, open "In the house" and tap Used it up on anything that ran out. It calls `POST /api/inventory` with `action: "remove"` and the item's exact name, so the line comes off `kitchen/inventory.md`. Recipes that needed it move groups right away. Undo adds it back (under `## New`).
+
 ## Limits
 
 - Partial uses stay on the inventory unless you check them on the rating form.
