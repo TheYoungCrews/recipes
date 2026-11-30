@@ -30,6 +30,7 @@ COVERS = {
     "rye whiskey": ["rye"], "greek yoghurt": ["greek yogurt"], "chili crunch": ["chili crisp"],
     "all-purpose flour": ["flour"], "granulated sugar": ["sugar"], "white sugar": ["sugar"],
     "garlic clove": ["garlic"], "garlic cloves": ["garlic"], "crushed ice": ["ice"],
+    "picanha": ["picanha steaks"], "bay leaf": ["bay leaves"], "bratwurst": ["fully cooked bratwurst", "pork bratwurst links"],
     "aquafaba": ["chickpeas"], "simple syrup": ["sugar"], "honey syrup": ["honey"], "brown sugar": ["sugar"],
 }
 # Amount and garnish words that sneak into ingredient names: 'dash orange bitters', 'orange peel garnish'.
