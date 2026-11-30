@@ -111,7 +111,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - parsley
 - kale
 - broccolini (leftover)
-- Monterey Jack
 - salsa
 - olives
 - capers
