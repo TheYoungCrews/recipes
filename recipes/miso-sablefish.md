@@ -4,7 +4,7 @@ slug: miso-sablefish
 type: main
 status: to-try
 tags: [fish, japanese, stovetop, quick-20]
-ingredients: [sablefish / black cod, white miso, liquid aminos, water, honey, 1 tsp freshly grated, rice vinegar, toasted sesame oil, garlic cloves]
+ingredients: [sablefish / black cod, white miso, liquid aminos, water, honey, freshly grated ginger, rice vinegar, toasted sesame oil, garlic cloves]
 serves:
 time_minutes: 17
 source: 
