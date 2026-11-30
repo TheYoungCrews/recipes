@@ -161,4 +161,3 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 ## New
 - angostura bitters
 - ipa
-- pinch of nutmeg
