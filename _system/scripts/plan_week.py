@@ -32,6 +32,12 @@ COVERS = {
     "garlic clove": ["garlic"], "garlic cloves": ["garlic"], "crushed ice": ["ice"],
     "picanha": ["picanha steaks"], "bay leaf": ["bay leaves"], "bratwurst": ["fully cooked bratwurst", "pork bratwurst links"],
     "aquafaba": ["chickpeas"], "simple syrup": ["sugar"], "honey syrup": ["honey"], "brown sugar": ["sugar"],
+    # Generic "miso paste" covers white/red/yellow/awase miso. A named type does not cover a different type.
+    # Do not alias typed miso to bare "miso": same("miso", "white miso") would then also hit a different type.
+    "white miso": ["miso paste", "shiro miso"], "shiro miso": ["miso paste", "white miso"],
+    "red miso": ["miso paste", "aka miso"], "aka miso": ["miso paste", "red miso"],
+    "yellow miso": ["miso paste"], "awase miso": ["miso paste"],
+    "miso": ["miso paste"], "miso paste": ["miso", "white miso", "red miso", "yellow miso", "awase miso", "shiro miso", "aka miso"],
 }
 # Amount and garnish words that sneak into ingredient names: 'dash orange bitters', 'orange peel garnish'.
 LEAD = re.compile(r"^(?:(?:a |tiny |small |big )?(?:dash|dashes|pinch|pinches|splash|squeeze|handful)(?: of)? |(?:freshly )?squeezed |packed |cans? (?:of )?|sprigs? (?:of )?|scant |leftover )+")

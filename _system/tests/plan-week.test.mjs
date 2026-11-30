@@ -30,6 +30,24 @@ print(json.dumps({n: P.covered(n, inv) for n in q}))`);
   assert.deepEqual(got.carrot, []);
 });
 
+test("matching: miso paste covers white/red/yellow miso; a named type does not cover a different type", () => {
+  const got = py(`
+inv = ["miso paste", "white miso", "red wine vinegar", "sablefish"]
+q = ["white miso", "red miso", "yellow miso", "miso", "miso paste", "shiro miso", "sablefish / black cod"]
+print(json.dumps({n: P.covered(n, inv) for n in q}))`);
+  assert.deepEqual(got["white miso"], ["miso paste", "white miso"]);
+  assert.deepEqual(got["shiro miso"], ["miso paste", "white miso"]);
+  assert.deepEqual(got["miso"], ["miso paste", "white miso"]);
+  assert.deepEqual(got["miso paste"], ["miso paste", "white miso"]);
+  assert.deepEqual(got["yellow miso"], ["miso paste"]);
+  assert.deepEqual(got["red miso"], ["miso paste"]);   // generic paste covers it; "white miso" is a different type
+  assert.deepEqual(got["sablefish / black cod"], ["sablefish"]);
+  const typed = py(`print(json.dumps({n: P.covered(n, ["white miso", "red wine vinegar"]) for n in ["red miso", "white miso", "miso paste"]}))`);
+  assert.deepEqual(typed["red miso"], []);             // specifically white miso is not red miso
+  assert.deepEqual(typed["white miso"], ["white miso"]);
+  assert.deepEqual(typed["miso paste"], ["white miso"]);
+});
+
 test("matching: bar bottles cover branded spirits only with tail matching", () => {
   const got = py(`print(json.dumps([P.covered("jam jam gin", ["gin"], tail=True), P.covered("jam jam gin", ["gin"]), P.covered("orange bitters", ["orange"], tail=False)]))`);
   assert.deepEqual(got, [["gin"], [], []]);
