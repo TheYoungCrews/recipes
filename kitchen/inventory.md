@@ -13,7 +13,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - coconut milk (full fat)
 - whole tomatoes
 - lentil stew
-- turmeric ginger bone broth
 - canned tuna
 - tinned mussels
 - sardines
