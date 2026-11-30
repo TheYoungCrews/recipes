@@ -123,7 +123,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - gochujang
 - miso paste
 - chili crunch
-- black tea (Trader Joe's, iced)
 - ginger beer (zero sugar)
 - spiced cranberry syrup
 - unsweetened cranberry juice
