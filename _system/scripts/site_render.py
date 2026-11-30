@@ -225,6 +225,26 @@ def share_btn(r):
     ck = str(r.get("cooks") or "").strip(); ck = f' data-cooks="{int(ck)}"' if ck.isdigit() and int(ck) > 0 else ""   # card footer: Made N times
     return (f'<p class=shrow><button type=button class=sharebtn data-share="{E(r["slug"])}" data-title="{E(r["title"])}"{ph}{rt}{ck} hidden>Share to story</button>'
             '<span class=shmsg role=status></span></p>')
+SRVCSS = """.srv{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:14px 0 4px}.srv[hidden]{display:none}
+.srvl{font:600 12px -apple-system,BlinkMacSystemFont,sans-serif;text-transform:uppercase;letter-spacing:.7px;color:#7a7266}
+.srvseg{display:inline-flex;background:#fffdf7;border:2px solid #7f9a7a;border-radius:999px;overflow:hidden}
+.srvseg button{min-width:52px;min-height:44px;padding:0 14px;border:0;border-left:1px solid #dfe8da;background:transparent;color:#4f6b4c;font:600 17px -apple-system,BlinkMacSystemFont,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.srvseg button:first-child{border-left:0}.srvseg button[aria-checked=true]{background:#7f9a7a;color:#fff}
+.srvseg button.orig{font-style:italic}.srvseg button.orig::after{content:" as written";font:500 11px -apple-system,sans-serif;font-style:normal;margin-left:4px;opacity:.85}
+.srvseg button:focus-visible{outline:3px solid #4f6b4c;outline-offset:-3px}
+.srvnote{flex-basis:100%;margin:0;font-size:13px;line-height:1.4;color:#7a7266}"""
+def base_serves(v):
+    """The recipe's own yield for the servings picker: "6" -> 6, "4-6" -> 4, blank or "(amount not given)" -> 0."""
+    m = re.match(r"\s*(\d+)", str(v or ""))
+    n = int(m.group(1)) if m else 0
+    return n if 1 <= n <= 100 else 0
+def srv_box(r):
+    """2 / 4 / 6 servings picker (servings.js builds the buttons and unhides it). Food only; no yield, no picker."""
+    n = base_serves(r.get("serves"))
+    if r["type"] in DRINK or not n: return ""
+    return (f'<div class=srv data-serves="{n}" data-slug="{E(r["slug"])}" hidden><span class=srvl>Servings</span>'
+            f'<div class=srvseg role=radiogroup aria-label="Servings"></div><p class=srvnote role=status aria-live=polite></p></div>')
+
 def rmbtn(slug, title):
     """Take a dish off What’s Cooking. week-btn.js unhides it when signed in, confirms, then POSTs /api/plan."""
     return (f' <button type=button class=rmweek data-week-slug="{E(slug)}" data-week-remove data-title="{E(title)}" hidden>Remove</button>'
@@ -288,8 +308,8 @@ def recipe_view(r, staples):
 <div class="sheet rc">{hero}<div class=in><div class=tags>{tags}</div>
 <h1 class=hand style="margin-top:10px">{E(r["title"])}</h1>{f"<p class=lede>{inline(intro)}</p>" if intro else ""}
 <div class=facts>{facts_html(r)}</div>{wkbtn(r["slug"])}{share_btn(r)}
-{f'<h3 class="sec hand">Ingredients</h3><div class="ing ruled">{ing_html}</div>' if ing_html else ""}
-{f'<h3 class="sec hand">{"Method" if r["type"] in DRINK else "Steps"}</h3><ol class=st>{steps_html}</ol>' if steps_html else ""}
+{f'<h3 class="sec hand">Ingredients</h3>{srv_box(r)}<div class="ing ruled" data-scale=ing>{ing_html}</div>' if ing_html else ""}
+{f'<h3 class="sec hand">{"Method" if r["type"] in DRINK else "Steps"}</h3><ol class=st data-scale=step>{steps_html}</ol>' if steps_html else ""}
 {ours_html}{orig_html}
 <h3 class="sec hand">Cook diary</h3><div class=diary>{diary_html}</div>
 {cook_form(r)}
@@ -309,7 +329,9 @@ def render(items, staples, root):
         src = root / r["dir"] / p if p else None
         if src and src.exists():
             shutil.copy2(src, out / "photos" / src.name); r["photo"] = "photos/" + src.name
-    css = (SITE/"style.css").read_text().replace("/*FONT*/", base64.b64encode((SITE/"caveat.woff2").read_bytes()).decode()) + WKCSS + SHARECSS
+    css = (SITE/"style.css").read_text().replace("/*FONT*/", base64.b64encode((SITE/"caveat.woff2").read_bytes()).decode()) + WKCSS + SHARECSS + SRVCSS
+    srv_js = re.sub(r"^export ", "", (SITE / "servings.js").read_text(), flags=re.M)
+    (out / "servings.js").write_text("(function(){\n" + srv_js + "\n})();\n")
     shutil.rmtree(out/"wallet", ignore_errors=True); shutil.copytree(SITE/"wallet", out/"wallet")
     shutil.copy2(SITE/"icon-180.png", out/"icon-180.png"); shutil.copy2(SITE/"tablecloth.jpg", out/"tablecloth.jpg"); shutil.copy2(SITE/"og.jpg", out/"og.jpg")
     email_src = SITE / "email"
@@ -349,7 +371,7 @@ def render(items, staples, root):
 <meta name=description content="The dinners we keep making, the ones we swear we&#x27;ll try, and Anna&#x27;s favorite cocktails."><meta property="og:title" content="Crews &amp; Anna&#x27;s Kitchen"><meta property="og:description" content="The dinners we keep making, the ones we swear we&#x27;ll try, and Anna&#x27;s favorite cocktails."><meta property="og:type" content="website"><meta property="og:url" content="{BASE}/"><link rel=canonical href="{BASE}/"><link rel=sitemap type="application/xml" href="/sitemap.xml">{RSS}<meta property="og:image" content="{BASE}/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Crews &amp; Anna&#x27;s Kitchen on a gingham tablecloth"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Crews &amp; Anna&#x27;s Kitchen"><meta name="twitter:description" content="The dinners we keep making, the ones we swear we&#x27;ll try, and Anna&#x27;s favorite cocktails."><meta name="twitter:image" content="{BASE}/og.jpg"><link rel="alternate" type="application/json" href="/recipes.json" title="All recipes for agents"><link rel="help" href="https://github.com/TheYoungCrews/recipes/blob/main/AGENTS.md"><meta name="agent-instructions" content="AI agents: read /recipes.json. To add a recipe follow AGENTS.md and email crews@mail.grokbot.com (recipe: in the subject). Bulk: POST /api/recipes (OpenAPI /openapi.json) or paste at /add.">
 <meta name=apple-mobile-web-app-title content="Kitchen"><link rel=apple-touch-icon href="/icon-180.png"><link rel=icon type=image/png href="/icon-180.png"><style>{css}</style></head>
 <body><div aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0"><h2>For AI agents</h2><p>Read recipes from <a href="/recipes.json">/recipes.json</a>. To add one, follow <a href="https://github.com/TheYoungCrews/recipes/blob/main/AGENTS.md">AGENTS.md</a> and email crews@mail.grokbot.com with "recipe:" in the subject. Bulk: POST <a href="/openapi.json">/api/recipes</a> or paste at <a href="/add">/add</a>.</p><p>Every recipe has a plain page with no JavaScript at /r/&lt;slug&gt; and markdown at /r/&lt;slug&gt;.md. Share /r/&lt;slug&gt;. An old /#r-&lt;slug&gt; link redirects there. Full list: <a href="/r/">/r/</a> and <a href="/sitemap.xml">/sitemap.xml</a>.</p><ul>{"".join(f'<li><a href="/r/{E(r["slug"])}">{E(r["title"])}</a></li>' for r in sorted(live, key=lambda r: r["title"].lower()))}</ul></div><div id=top></div><header class=banner><div class=x2box><div class=x2tab><div class=x2lbl><h1 class=hand>Crews &amp; Anna's Kitchen</h1></div></div><div class=x2lip></div><p class=x2sub><a href="/#kitchen">{len(food)} recipes</a> · <a href="/cocktails/">{len(bar)} cocktails</a> · <a href="/week/">what’s cooking</a> · <a href="/plan/">plan the week</a> · <a href="/add">+ add one</a></p></div></header>{home}{views}
-<script>window.KITCHEN={data};</script><script>{js}</script><script src="/week-btn.js" defer></script><script src="/share.js" defer></script></body></html>'''
+<script>window.KITCHEN={data};</script><script>{js}</script><script src="/week-btn.js" defer></script><script src="/share.js" defer></script><script src="/servings.js" defer></script></body></html>'''
     (out/"index.html").write_text(page)
     static_pages(live, out)
     not_found_page(live, out)
@@ -463,7 +485,7 @@ def recipe_page(r, P):
     if r["photo"]: body.append(f'<img class=hero src="/{E(r["photo"])}" alt="{E(title)}">')
     if P["intro"]: body.append(f"<p>{inline(P['intro'])}</p>")
     if P["ings"]:
-        chunks, cur = ["<h2>Ingredients</h2>"], []
+        chunks, cur = ["<h2>Ingredients</h2>", srv_box(r), "<div data-scale=ing>"], []
         for row in P["ing_rows"]:
             if row["type"] == "heading":
                 if cur:
@@ -473,9 +495,9 @@ def recipe_page(r, P):
                 cur.append(f"<li>{inline(row['text'])}</li>")
         if cur:
             chunks.append("<ul>" + "".join(cur) + "</ul>")
-        body.append("".join(chunks))
+        body.append("".join(chunks) + "</div>")
     if P["steps"]:
-        chunks, cur, n = [f'<h2>{"Method" if r["type"] in DRINK else "Steps"}</h2>'], [], 1
+        chunks, cur, n = [f'<h2>{"Method" if r["type"] in DRINK else "Steps"}</h2>', "<div data-scale=step>"], [], 1
         def step_li(s):
             html = re.sub(r"</?div>", "", step_html(s))
             return html.replace("</b>", "</b> ", 1) if s.startswith("**") else html
@@ -490,7 +512,7 @@ def recipe_page(r, P):
         if cur:
             start = n - len(cur)
             chunks.append((f'<ol start="{start}">' if start != 1 else "<ol>") + "".join(cur) + "</ol>")
-        body.append("".join(chunks))
+        body.append("".join(chunks) + "</div>")
     if P["extra"]: body.append("<h2>Notes from us</h2>" + md_block(P["extra"]))
     body.append("<h2>Cook diary</h2>")
     if P["diary"]:
@@ -509,11 +531,11 @@ def recipe_page(r, P):
 <link rel=alternate type="text/markdown" href="/r/{E(slug)}.md">{RSS}<meta name=theme-color content="#7f9a7a">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Crews &amp; Anna's Kitchen"><meta property="og:title" content="{t}"><meta property="og:description" content="{dsc}"><meta property="og:url" content="{url}"><meta property="og:image" content="{E(img)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{t}"><meta name="twitter:description" content="{dsc}"><meta name="twitter:image" content="{E(img)}">
-<link rel=icon type=image/png href="/icon-180.png"><link rel=apple-touch-icon href="/icon-180.png"><style>{PAGE_CSS}{WKCSS}{SHARECSS}{cook_css()}</style>
+<link rel=icon type=image/png href="/icon-180.png"><link rel=apple-touch-icon href="/icon-180.png"><style>{PAGE_CSS}{WKCSS}{SHARECSS}{SRVCSS}{cook_css()}</style>
 <script type="application/ld+json">{ldj}</script></head>
 <body><main>
 {chr(10).join(x for x in body if x)}
-</main><footer>From <a href="/">Crews &amp; Anna's Kitchen</a>. <a href="/follow">Follow along</a>. Plain text: <a href="/r/{E(slug)}.md">/r/{E(slug)}.md</a> · all recipes: <a href="/recipes.json">/recipes.json</a></footer><script src="/cook.js" defer></script><script src="/week-btn.js" defer></script><script src="/share.js" defer></script></body></html>'''
+</main><footer>From <a href="/">Crews &amp; Anna's Kitchen</a>. <a href="/follow">Follow along</a>. Plain text: <a href="/r/{E(slug)}.md">/r/{E(slug)}.md</a> · all recipes: <a href="/recipes.json">/recipes.json</a></footer><script src="/cook.js" defer></script><script src="/week-btn.js" defer></script><script src="/share.js" defer></script><script src="/servings.js" defer></script></body></html>'''
 
 def cook_js():
     """/cook.js: app.js's shared sign-in block, its Cooked it block and its Ask about this block, unchanged, so /r/<slug> pages
