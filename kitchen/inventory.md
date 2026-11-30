@@ -128,7 +128,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - lemon juice
 - Coca-Cola
 - fresh ginger
-- picanha steaks
 - green onion
 - cremini mushrooms
 - cucumber
