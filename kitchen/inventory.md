@@ -125,7 +125,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - chili crunch
 - ginger beer (zero sugar)
 - spiced cranberry syrup
-- unsweetened cranberry juice
 - lemon juice
 - Heineken
 - Coca-Cola
