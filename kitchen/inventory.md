@@ -130,7 +130,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - fresh ginger
 - green onion
 - cucumber
-- chicken broth or dry white wine
 - baby spinach
 - chives
 - bell pepper
