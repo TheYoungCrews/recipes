@@ -55,6 +55,8 @@ def headers():
     hdr += "/thanksgiving-drinks/hero.jpg\n  Content-Type: image/jpeg\n  Cache-Control: public, max-age=86400\n  Access-Control-Allow-Origin: *\n"
     hdr += "/thanksgiving-drinks/bg.jpg\n  Content-Type: image/jpeg\n  Cache-Control: public, max-age=86400\n  Access-Control-Allow-Origin: *\n"
     hdr += "/thanksgiving-drinks/*\n  Cache-Control: public, max-age=300\n"
+    hdr += "/email/*\n  Cache-Control: public, max-age=86400\n  Access-Control-Allow-Origin: *\n"
+    hdr += "/email/*.png\n  Content-Type: image/png\n"
     return hdr
 
 def write(items, out):

@@ -312,6 +312,9 @@ def render(items, staples, root):
     css = (SITE/"style.css").read_text().replace("/*FONT*/", base64.b64encode((SITE/"caveat.woff2").read_bytes()).decode()) + WKCSS + SHARECSS
     shutil.rmtree(out/"wallet", ignore_errors=True); shutil.copytree(SITE/"wallet", out/"wallet")
     shutil.copy2(SITE/"icon-180.png", out/"icon-180.png"); shutil.copy2(SITE/"tablecloth.jpg", out/"tablecloth.jpg"); shutil.copy2(SITE/"og.jpg", out/"og.jpg")
+    email_src = SITE / "email"
+    if email_src.exists():
+        shutil.copytree(email_src, out / "email", dirs_exist_ok=True)
     banner = "data:image/jpeg;base64," + base64.b64encode((SITE/"banner-web.jpg").read_bytes()).decode()
     season = SEASONS[datetime.date.today().month]
     live = [r for r in items if r["status"] != "retired"]
