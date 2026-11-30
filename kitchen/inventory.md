@@ -130,7 +130,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - fresh ginger
 - green onion
 - cucumber
-- chives
 - bell pepper
 - beer
 - fresh thyme
