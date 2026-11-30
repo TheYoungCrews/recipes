@@ -68,6 +68,7 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - dijon mustard
 - peanut oil
 - apple cider vinegar
+- sesame oil
 
 ## Pantry: spices and salt
 - cinnamon
