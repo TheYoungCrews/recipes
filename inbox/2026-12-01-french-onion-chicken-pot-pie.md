@@ -25,7 +25,7 @@ filed_on: 2026-12-01
 Serves 4-5 | Oven 400°F | Approximately 2 hours (onion timing varies)
 Adapted from https://moribyan.com/french-onion-soup-chicken-pot-pie/
 
-added_by: anna (via email, subject "recipe: French Onion Chicken Pot Pie"; typo "ind 3 cups" corrected to "3 cups" per Crews)
+added_by: anna (via email, subject "recipe: French Onion Chicken Pot Pie")
 
 ## Ingredients
 - 4-5 medium yellow onions, thinly sliced

@@ -86,6 +86,6 @@ Deeply browned onions and mushrooms in a glossy gravy with rotisserie chicken an
 Suggested side: spinach, sliced apple and toasted walnuts with a vinaigrette of 3 tbsp olive oil, 1 tbsp apple cider vinegar, 1 tsp Dijon, 1 tsp honey, salt and pepper.
 
 ## Notes
-- 2026-12-01 (via grok-bot): captured from Anna's email, adapted from Moribyan's recipe. Anna's typo "ind 3 cups" corrected to "3 cups shredded rotisserie chicken" per Crews. Oven 400°F, serves 4-5, about 2 hours total (onion timing varies). Prep and cook minutes not given, so left blank.
+- 2026-12-01 (via grok-bot): captured from Anna's email, adapted from Moribyan's recipe. Oven 400°F, serves 4-5, about 2 hours total (onion timing varies). Prep and cook minutes not given, so left blank.
 - 2026-12-01 (Anna): Worcestershire is to taste, not a fixed quantity. In the first batch, 2 teaspoons Worcestershire combined with sherry overwhelmed the onion and mushroom flavors and made the filling taste too sweet. Use neither by default if the gravy already tastes good. Add them sparingly and separately only after tasting (start with just a few drops of Worcestershire, or a teaspoon of sherry, or omit). If overpowering, dilute with unsalted broth rather than reducing further or adding sugar.
 - 2026-12-01 (Anna): No carrots, shallots or potatoes in this version.
