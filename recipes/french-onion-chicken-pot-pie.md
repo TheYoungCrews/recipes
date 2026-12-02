@@ -21,6 +21,8 @@ cooks: 1
 ---
 Deeply browned onions and mushrooms in a glossy gravy with rotisserie chicken and peas, Gruyère and Parmesan, under a puff pastry lid, adapted by Anna from Moribyan's French onion soup chicken pot pie.
 
+![Made 2026-12-01](photos/french-onion-chicken-pot-pie-2026-12-01.jpg)
+
 ## Original
 - 4-5 medium yellow onions, thinly sliced
 - 4 tbsp unsalted butter, divided
