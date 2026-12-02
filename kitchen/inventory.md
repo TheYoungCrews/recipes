@@ -25,6 +25,7 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - yellow curry powder
 - red curry paste
 - chicken stock
+- beef broth
 
 ## Pantry: pasta, grains, wraps
 - hearts of palm pasta
