@@ -138,6 +138,7 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - lemons
 - shredded gruyère cheese
 - barramundi
+- baby bella mushrooms
 
 ## Freezer
 - Triple Threat ground multi-species blend (White Oak Pastures, 2)
