@@ -1,3 +1,4 @@
+filed_to: cocktails/batched-winter-white-linen.md  # filed 2026-12-02
 ---
 title: Batched Winter White Linen
 slug: batched-winter-white-linen
