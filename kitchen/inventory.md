@@ -139,6 +139,7 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - shredded gruyère cheese
 - barramundi
 - baby bella mushrooms
+- sablefish / black cod fillets
 
 ## Freezer
 - Triple Threat ground multi-species blend (White Oak Pastures, 2)
