@@ -171,3 +171,4 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - ipa
 - white miso
 - gruyère
+- sheet cold thawed puff pastry
