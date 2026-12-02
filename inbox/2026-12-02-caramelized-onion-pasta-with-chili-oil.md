@@ -1,4 +1,5 @@
 ---
+filed_to: recipes/caramelized-onion-pasta-with-chili-oil.md  # filed 2026-12-02
 title: Caramelized Onion Pasta with Chili Oil
 slug: caramelized-onion-pasta-with-chili-oil
 type: main

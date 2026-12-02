@@ -1,4 +1,5 @@
 ---
+filed_to: recipes/salsa-borracha-pasta.md  # filed 2026-12-02
 title: Salsa Borracha Pasta
 slug: salsa-borracha-pasta
 type: main
