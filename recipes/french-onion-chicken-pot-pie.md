@@ -2,7 +2,7 @@
 title: French Onion Chicken Pot Pie
 slug: french-onion-chicken-pot-pie
 type: main
-status: to-try
+status: made
 tags: [chicken, french, stovetop, weekend-project, fall, winter]
 ingredients: [onion, butter, olive oil, rotisserie chicken, baby bella mushrooms, frozen peas, garlic, thyme, sage, flour, beef broth, chicken broth, worcestershire sauce, dry sherry, dijon mustard, black pepper, salt, gruyère cheese, parmesan, puff pastry, eggs]
 serves: 4-5
@@ -15,9 +15,9 @@ via: grok-bot
 input_type: email
 owner: anna
 credit: "Moribyan"
-last_made:
-rating:
-cooks: 0
+last_made: 2026-12-01
+rating: 4.5
+cooks: 1
 ---
 Deeply browned onions and mushrooms in a glossy gravy with rotisserie chicken and peas, Gruyère and Parmesan, under a puff pastry lid, adapted by Anna from Moribyan's French onion soup chicken pot pie.
 
@@ -86,6 +86,7 @@ Deeply browned onions and mushrooms in a glossy gravy with rotisserie chicken an
 Suggested side: spinach, sliced apple and toasted walnuts with a vinaigrette of 3 tbsp olive oil, 1 tbsp apple cider vinegar, 1 tsp Dijon, 1 tsp honey, salt and pepper.
 
 ## Notes
+- 2026-12-01 (crews via site, 4.5/5): Pretty excellent. we didnt have any carrots so took it on without. only suggested change is to deglaze with white wine instead of adding sherry vinegar bc its too similar to the worcestershire
 - 2026-12-01 (via grok-bot): captured from Anna's email, adapted from Moribyan's recipe. Oven 400°F, serves 4-5, about 2 hours total (onion timing varies). Prep and cook minutes not given, so left blank.
 - 2026-12-01 (Anna): Worcestershire is to taste, not a fixed quantity. In the first batch, 2 teaspoons Worcestershire combined with sherry overwhelmed the onion and mushroom flavors and made the filling taste too sweet. Use neither by default if the gravy already tastes good. Add them sparingly and separately only after tasting (start with just a few drops of Worcestershire, or a teaspoon of sherry, or omit). If overpowering, dilute with unsalted broth rather than reducing further or adding sugar.
 - 2026-12-01 (Anna): No carrots, shallots or potatoes in this version.
