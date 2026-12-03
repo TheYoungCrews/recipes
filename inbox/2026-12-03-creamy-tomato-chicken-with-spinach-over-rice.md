@@ -1,4 +1,5 @@
 ---
+filed_to: recipes/creamy-tomato-chicken-with-spinach-over-rice.md  # filed 2026-12-03
 title: Creamy Tomato Chicken with Spinach over Rice
 slug: creamy-tomato-chicken-with-spinach-over-rice
 type: main
