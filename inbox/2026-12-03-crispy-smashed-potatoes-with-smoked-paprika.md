@@ -1,4 +1,5 @@
 ---
+filed_to: recipes/crispy-smashed-potatoes-with-smoked-paprika.md  # filed 2026-12-03
 title: "Crispy Smashed Potatoes with Smoked Paprika"
 source: ""
 creator: ""

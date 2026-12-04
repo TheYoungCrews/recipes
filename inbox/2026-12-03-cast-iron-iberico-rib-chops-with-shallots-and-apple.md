@@ -1,4 +1,5 @@
 ---
+filed_to: recipes/cast-iron-iberico-rib-chops-with-shallots-and-apple.md  # filed 2026-12-03
 title: "Cast-Iron Ibérico Rib Chops with Shallots and Apple"
 source: "https://eatcampogrande.com/blogs/cooking/cast-iron-iberico-ribeye-chops-with-caramelized-shallots-prunes"
 creator: "Campo Grande"
