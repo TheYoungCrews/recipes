@@ -1,3 +1,4 @@
+filed_to: cocktails/blanco-negroni.md  # filed 2026-12-03
 ---
 title: Blanco Negroni
 slug: blanco-negroni
