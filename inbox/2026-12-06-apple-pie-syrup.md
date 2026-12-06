@@ -1,4 +1,5 @@
 ---
+filed_to: recipes/apple-pie-syrup.md  # filed 2026-12-06
 title: "Apple Pie Syrup"
 source: "https://www.instagram.com/reel/DgnqCBNvVxF/"
 creator: "The Educated Barfly"
