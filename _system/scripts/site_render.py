@@ -602,6 +602,8 @@ COCKTAIL_CSS = """main.cf{padding:18px 16px 40px}@media(min-width:600px){main.cf
 .cfneed{font-size:13px;color:#4b463e;background:#f6efe0;border:1px solid #eadfc8;border-radius:999px;padding:1px 10px}
 .cfnone{color:#7a7266;margin:18px 0}.cf [hidden]{display:none!important}"""
 
+COCKTAILS_DESC = "Filter our house cocktails by the bottles on your bar. See what you can make now and what is one bottle away."
+
 def cocktails_page(bar, li, out):
     """/cocktails/: the plain alphabetical list (works with no JavaScript) plus a bottle finder. Bottle data is built from each
     cocktail's frontmatter ingredients (bottles.py), so the page never has a second copy of the facts. cocktail-finder.js adds the
@@ -614,6 +616,7 @@ def cocktails_page(bar, li, out):
         r = by_slug[slug]
         d["t"] = " ".join([r["title"], " ".join(r.get("ingredients") or []), " ".join(r.get("tags") or []), r.get("spirit") or ""]).lower()
     shutil.copy2(SITE / "cocktail-finder.js", out / "cocktail-finder.js")
+    if (SITE / "cocktails-og.png").exists(): shutil.copy2(SITE / "cocktails-og.png", out / "cocktails-og.png")
     chip = lambda b: f'<button type=button class=bchip data-b="{E(b["slug"])}" aria-pressed=false>{E(b["label"])}<i>{b["count"]}</i></button>'
     def group(key, title):
         cs = [b for b in data["bottles"] if b["group"] == key]
@@ -638,7 +641,11 @@ def cocktails_page(bar, li, out):
     js_data = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     cdir = out / "cocktails"; shutil.rmtree(cdir, ignore_errors=True); cdir.mkdir(parents=True)
     (cdir / "index.html").write_text(f'''<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Cocktails · Crews &amp; Anna's Kitchen</title><meta name=description content="Every cocktail in Crews &amp; Anna's Kitchen. Tap the bottles you have to see what you can make now and what is one bottle away."><link rel=canonical href="{BASE}/cocktails/">{RSS}<style>{PAGE_CSS}{WKCSS}{COCKTAIL_CSS}</style></head>
+<title>Cocktails · Crews &amp; Anna's Kitchen</title><meta name=description content="{COCKTAILS_DESC}"><link rel=canonical href="{BASE}/cocktails/">{RSS}
+<meta property="og:type" content="website"><meta property="og:site_name" content="Crews &amp; Anna's Kitchen"><meta property="og:title" content="Cocktails · Crews &amp; Anna's Kitchen"><meta property="og:description" content="{COCKTAILS_DESC}"><meta property="og:url" content="{BASE}/cocktails/">
+<meta property="og:image" content="{BASE}/cocktails-og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Bar Cart: house cocktails from Crews &amp; Anna's Kitchen, with a photo of a banana bread old fashioned">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Cocktails · Crews &amp; Anna's Kitchen"><meta name="twitter:description" content="{COCKTAILS_DESC}"><meta name="twitter:image" content="{BASE}/cocktails-og.png">
+<link rel=icon type=image/png href="/icon-180.png"><link rel=apple-touch-icon href="/icon-180.png"><style>{PAGE_CSS}{WKCSS}{COCKTAIL_CSS}</style></head>
 <body><main class=cf><nav><a href="/">← Crews &amp; Anna's Kitchen</a> · <a href="/r/">All recipes</a> · <a href="/week/">What’s Cooking</a> · <a href="/follow">Follow along</a></nav><h1>Cocktails</h1><p class=meta>{len(bar)} cocktails. Pick your bottles to see what you can pour. Each page has a plain markdown copy at /r/&lt;slug&gt;.md.</p>
 {finder}</main><script>window.COCKTAILS={js_data};</script><script src="/cocktail-finder.js" defer></script><script src="/week-btn.js" defer></script></body></html>''')
 
