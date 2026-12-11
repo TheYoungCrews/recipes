@@ -596,7 +596,8 @@ COCKTAIL_CSS = """main.cf{padding:18px 16px 40px}@media(min-width:600px){main.cf
 .cf section h2,.cf details h2{margin:24px 0 4px;display:inline-block}.cf h2 small{font:600 15px -apple-system,sans-serif;color:#7a7266}
 .cf details#sec-more>summary{cursor:pointer;list-style:none}.cf details#sec-more>summary::-webkit-details-marker{display:none}
 .cf details#sec-more:not([open])>summary h2:after{content:" \\25B8";font-size:22px;color:#7f9a7a}
-.cfl{list-style:none;padding:0;margin:4px 0 0}.cfl li{padding:7px 0;border-bottom:1px dotted #e1d8c2;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.cfl{list-style:none;padding:0;margin:4px 0 0}.cfl li{padding:8px 0;border-bottom:1px dotted #e1d8c2;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.cfmain{flex:1 1 0;min-width:0}.cfmain>a{display:inline}.cfsub{display:block;font-size:13.5px;line-height:1.4;color:#7a7266;margin-top:1px}
 .cfl li[hidden]{display:none}.cfl li>a{font-weight:600;text-decoration:none}.cfl li>a:hover{text-decoration:underline}
 .cfneed{font-size:13px;color:#4b463e;background:#f6efe0;border:1px solid #eadfc8;border-radius:999px;padding:1px 10px}
 .cfnone{color:#7a7266;margin:18px 0}.cf [hidden]{display:none!important}"""
@@ -618,7 +619,10 @@ def cocktails_page(bar, li, out):
         cs = [b for b in data["bottles"] if b["group"] == key]
         return f'<div class=cfgrp><h3>{E(title)}</h3><div class=cfchips>{"".join(chip(b) for b in cs)}</div></div>' if cs else ""
     g = dict(bottles.GROUPS)
-    rows = "".join(f'<li data-slug="{E(r["slug"])}"><a href="/r/{E(r["slug"])}">{E(r["title"])}</a>{wkbtn(r["slug"], True)}</li>' for r in bar)
+    def sub(r):
+        line = data["drinks"].get(r["slug"], {}).get("line", "")
+        return f'<span class=cfsub>{E(line)}</span>' if line else ""
+    rows = "".join(f'<li data-slug="{E(r["slug"])}"><span class=cfmain><a href="/r/{E(r["slug"])}">{E(r["title"])}</a>{sub(r)}</span>{wkbtn(r["slug"], True)}</li>' for r in bar)
     finder = f"""<div id=finder hidden>
 <form class=askbox role=search onsubmit="return false"><input id=cfq type=search enterkeyhint=search autocomplete=off placeholder="Search cocktails or ingredients" aria-label="Search cocktails or ingredients"></form>
 <p class=meta style="margin:14px 0 0">Tap the bottles you have.</p>

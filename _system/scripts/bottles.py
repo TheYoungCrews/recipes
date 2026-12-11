@@ -76,9 +76,51 @@ def build(items):
     drinks, uses, unknown = {}, {}, []
     for r in items:
         needs, unk = needs_of(r.get("ingredients") or [])
-        drinks[r["slug"]] = {"needs": [list(n) for n in needs]}
+        drinks[r["slug"]] = {"needs": [list(n) for n in needs], "line": subtitle(needs, flavors_of(r.get("ingredients") or [], slug=r["slug"]))}
         unknown += [f'{r["slug"]}.md: unrecognized ingredient "{u}" (add it to _system/scripts/bottles.py)' for u in unk]
         for slug in {s for n in needs for s in n}: uses[slug] = uses.get(slug, 0) + 1
     chips = [{"slug": s, "label": l, "group": g, "count": uses[s]} for s, l, g in BOTTLES if s in uses]
     chips.sort(key=lambda c: -c["count"])   # most useful bottles first inside each group (stable, so ties keep the BOTTLES order)
     return {"bottles": chips, "labels": {s: LABEL[s] for s in uses}, "drinks": drinks}, unknown
+
+# Defining flavor ingredients for the secondary line under each cocktail name: (pattern, label). First match wins per ingredient.
+# Garnish-only words (peel, twist, wheel, garnish, sprig) and ice, water, bitters, eggs, salt and spices never show.
+FLAVORS = [
+    (r"lemon juice|meyer lemon|^lemon$|freshly squeezed lemon", "lemon"), (r"lime juice", "lime"),
+    (r"grapefruit juice", "grapefruit"), (r"pineapple juice", "pineapple"), (r"cranberry", "cranberry"), (r"apple cider", "apple cider"),
+    (r"apple pie syrup", "apple pie syrup"), (r"tomato water", "tomato"), (r"espresso", "espresso"), (r"coffee", "coffee"),
+    (r"black tea|english breakfast", "black tea"), (r"earl grey", "Earl Grey tea"), (r"\bmint\b", "mint"), (r"basil", "basil"),
+    (r"strawberr", "strawberry"), (r"\bpear\b", "pear"), (r"brown butter", "brown butter"),
+    (r"heavy cream|half-and-half|whole milk|\bcream\b|\bmilk\b", "cream"), (r"honey", "honey"), (r"maple", "maple"),
+    (r"pecan", "pecan"), (r"banana", "banana"), (r"ginger beer", "ginger beer"), (r"tonic", "tonic"), (r"peach", "peach"),
+]
+FLAVORS = [(re.compile(p, re.I), l) for p, l in FLAVORS]
+GARNISH = re.compile(r"peel|twist|wheel|garnish|sprig|dried", re.I)
+
+SKIP_FLAVOR_FOR = {"whole milk": ("rosita-milk-washed",)}   # milk here is only the wash, not a flavor
+
+def flavors_of(ingredients, limit=2, slug=""):
+    out = []
+    for ing in ingredients:
+        s = ing.strip().lower()
+        if classify(s)[0] != "basic" or GARNISH.search(s) or slug in SKIP_FLAVOR_FOR.get(s, ()): continue
+        for rx, lab in FLAVORS:
+            if rx.search(s):
+                if lab not in out: out.append(lab)
+                break
+    return out[:limit]
+
+# How a bottle reads inside the line: generic names lowercase, brand names keep their capitals.
+LINE_LABEL = {"sweet-vermouth": "sweet vermouth", "dry-vermouth": "dry vermouth", "blanco-vermouth": "blanco vermouth",
+              "sparkling-wine": "sparkling wine", "white-wine": "white wine", "rose-wine": "rosé", "beer": "beer",
+              "orange-liqueur": "orange liqueur", "coffee-liqueur": "coffee liqueur", "banana-liqueur": "banana liqueur",
+              "pear-liqueur": "pear liqueur"}
+
+def subtitle(needs, flavors):
+    """'Gin, sweet vermouth, Cynar, lemon'. Each bottle need shows its label (or 'bourbon or rye' for a choice)."""
+    parts = []
+    for n in needs:
+        parts.append(" or ".join(LINE_LABEL.get(b, LABEL.get(b, b)) if len(n) == 1 else LINE_LABEL.get(b, LABEL.get(b, b)).lower() for b in n))
+    fl = [f for f in flavors if not (f == "coffee" and any("coffee-liqueur" in n for n in needs))]
+    line = ", ".join(parts + fl)
+    return line[:1].upper() + line[1:]
