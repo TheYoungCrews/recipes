@@ -569,11 +569,7 @@ def static_pages(live, out):
 <title>All recipes · Crews &amp; Anna's Kitchen</title><meta name=description content="Every recipe and cocktail in Crews &amp; Anna's Kitchen as a plain page."><link rel=canonical href="{BASE}/r/">{RSS}<style>{PAGE_CSS}{WKCSS}</style></head>
 <body><main><nav><a href="/">← Crews &amp; Anna's Kitchen</a> · <a href="/cocktails/">Cocktails</a> · <a href="/follow">Follow along</a></nav><h1>All recipes</h1><p class=meta><a href="#recipes">{len(food)} recipes</a> and <a href="/cocktails/">{len(bar)} cocktails</a>. Each page has a plain markdown copy at the same address plus .md.</p>
 <h2 id=recipes>Recipes</h2>{li(food)}<h2 id=cocktails>Cocktails</h2>{li(bar)}</main><script src="/week-btn.js" defer></script></body></html>''')
-    cdir = out / "cocktails"; shutil.rmtree(cdir, ignore_errors=True); cdir.mkdir(parents=True)
-    (cdir / "index.html").write_text(f'''<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>Cocktails · Crews &amp; Anna's Kitchen</title><meta name=description content="Every cocktail and mocktail in Crews &amp; Anna's Kitchen as a plain page."><link rel=canonical href="{BASE}/cocktails/">{RSS}<style>{PAGE_CSS}{WKCSS}</style></head>
-<body><main><nav><a href="/">← Crews &amp; Anna's Kitchen</a> · <a href="/r/">All recipes</a> · <a href="/week/">What’s Cooking</a> · <a href="/follow">Follow along</a></nav><h1>Cocktails</h1><p class=meta>{len(bar)} cocktails. Each page has a plain markdown copy at /r/&lt;slug&gt;.md.</p>
-{li(bar)}</main><script src="/week-btn.js" defer></script></body></html>''')
+    cocktails_page(bar, li, out)
     today = datetime.date.today().isoformat()
     urls = [f"{BASE}/", f"{BASE}/week/", f"{BASE}/plan/", f"{BASE}/r/", f"{BASE}/cocktails/", f"{BASE}/follow", f"{BASE}/thanksgiving-drinks/"] + [f'{BASE}/r/{r["slug"]}' for r in by]
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -582,6 +578,66 @@ def static_pages(live, out):
 
 
 # ---- /week/: this week's dinners + grocery list, from plans/ via groceries.py (HTML, /week.md, /week.json)
+COCKTAIL_CSS = """main.cf{padding:18px 16px 40px}@media(min-width:600px){main.cf{padding:24px 22px 40px}}
+.cf h1{margin-bottom:2px}.cf .lede{color:#4b463e;font-size:16px;margin:4px 0 14px}
+.cf .askbox{display:flex;gap:8px;align-items:center;background:#fff;border:1.5px solid #7f9a7a;border-radius:999px;padding:5px 6px 5px 16px;box-shadow:0 0 0 4px #dfe8da}
+.cf .askbox input{flex:1;border:0;outline:0;font:inherit;font-size:16px;background:none;min-width:0}
+.cfgrp{margin:14px 0 0}.cfgrp h3{font:700 12px -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7a7266;margin:0 0 6px}
+.cfchips{display:flex;flex-wrap:wrap;gap:7px}
+.bchip{font:600 14px -apple-system,BlinkMacSystemFont,sans-serif;padding:8px 13px;min-height:38px;border-radius:999px;border:1.5px solid #d5cdb8;background:#fffdf7;color:#2a2723;cursor:pointer}
+.bchip i{font-style:normal;font-weight:500;font-size:12px;color:#7a7266;margin-left:5px}
+.bchip.on{background:#4f6b4c;border-color:#4f6b4c;color:#fff}.bchip.on i{color:#dfe8da}.bchip.on:before{content:"\\2713\\00a0"}
+.bchip:focus-visible,.cfbtn:focus-visible{outline:3px solid #7f9a7a;outline-offset:2px}
+#cfmore{margin-top:12px}#cfmore>summary{cursor:pointer;color:#4f6b4c;font:600 14px -apple-system,sans-serif}
+.cfbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:16px 0 4px;padding:10px 12px;background:#f1f5ee;border:1px solid #dfe8da;border-radius:12px}
+.cfbar .cfsum{flex:1 1 220px;font-size:14px;color:#2a2723}.cfbar .cfsum small{display:block;color:#7a7266;font-size:13px}
+.cfbtn{font:600 14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fffdf7;color:#4f6b4c;border:2px solid #7f9a7a;border-radius:999px;padding:6px 14px;cursor:pointer}
+.cfbtn.fill{background:#4f6b4c;border-color:#4f6b4c;color:#fff}
+.cf section h2,.cf details h2{margin:24px 0 4px;display:inline-block}.cf h2 small{font:600 15px -apple-system,sans-serif;color:#7a7266}
+.cf details#sec-more>summary{cursor:pointer;list-style:none}.cf details#sec-more>summary::-webkit-details-marker{display:none}
+.cf details#sec-more:not([open])>summary h2:after{content:" \\25B8";font-size:22px;color:#7f9a7a}
+.cfl{list-style:none;padding:0;margin:4px 0 0}.cfl li{padding:7px 0;border-bottom:1px dotted #e1d8c2;display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px}
+.cfl li[hidden]{display:none}.cfl li>a{font-weight:600;text-decoration:none}.cfl li>a:hover{text-decoration:underline}
+.cfneed{font-size:13px;color:#4b463e;background:#f6efe0;border:1px solid #eadfc8;border-radius:999px;padding:1px 10px}
+.cfnone{color:#7a7266;margin:18px 0}.cf [hidden]{display:none!important}"""
+
+def cocktails_page(bar, li, out):
+    """/cocktails/: the plain alphabetical list (works with no JavaScript) plus a bottle finder. Bottle data is built from each
+    cocktail's frontmatter ingredients (bottles.py), so the page never has a second copy of the facts. cocktail-finder.js adds the
+    chips, search, Make now / One bottle away sections and shareable ?bottles=a,b&q=text links."""
+    import bottles
+    data, unknown = bottles.build(bar)
+    for u in unknown: print("WARN:", u)
+    by_slug = {r["slug"]: r for r in bar}
+    for slug, d in data["drinks"].items():
+        r = by_slug[slug]
+        d["t"] = " ".join([r["title"], " ".join(r.get("ingredients") or []), " ".join(r.get("tags") or []), r.get("spirit") or ""]).lower()
+    shutil.copy2(SITE / "cocktail-finder.js", out / "cocktail-finder.js")
+    chip = lambda b: f'<button type=button class=bchip data-b="{E(b["slug"])}" aria-pressed=false>{E(b["label"])}<i>{b["count"]}</i></button>'
+    def group(key, title):
+        cs = [b for b in data["bottles"] if b["group"] == key]
+        return f'<div class=cfgrp><h3>{E(title)}</h3><div class=cfchips>{"".join(chip(b) for b in cs)}</div></div>' if cs else ""
+    g = dict(bottles.GROUPS)
+    rows = "".join(f'<li data-slug="{E(r["slug"])}"><a href="/r/{E(r["slug"])}">{E(r["title"])}</a>{wkbtn(r["slug"], True)}</li>' for r in bar)
+    finder = f"""<div id=finder hidden>
+<form class=askbox role=search onsubmit="return false"><input id=cfq type=search enterkeyhint=search autocomplete=off placeholder="Search cocktails or ingredients" aria-label="Search cocktails or ingredients"></form>
+<p class=meta style="margin:14px 0 0">Tap the bottles you have.</p>
+{group("spirits", g["spirits"])}{group("amari", g["amari"])}
+<details id=cfmore><summary>More bottles: liqueurs, wine and beer</summary>{group("liqueurs", g["liqueurs"])}{group("wine", g["wine"])}</details>
+<div class=cfbar id=cfbar hidden><div class=cfsum><span id=cfsum></span><small id=cfcount></small></div><button type=button class="cfbtn fill" id=cfcopy>Copy link</button><button type=button class=cfbtn id=cfclear>Clear</button></div>
+</div>
+<section id=sec-make hidden><h2 class=hand>Make now <small id=n-make></small></h2><p class=meta>Only the bottles you picked. Ice, citrus, bitters, syrups and mixers are assumed.</p><ul class=cfl id=l-make></ul></section>
+<section id=sec-one hidden><h2 class=hand>One bottle away <small id=n-one></small></h2><ul class=cfl id=l-one></ul></section>
+<details id=sec-more hidden><summary><h2 class=hand>Also uses your bottles <small id=n-more></small></h2></summary><p class=meta>These need two or more other bottles.</p><ul class=cfl id=l-more></ul></details>
+<section id=sec-all><h2 class=hand id=cfallh>All cocktails <small id=n-all></small></h2><ul class=cfl id=l-all>{rows}</ul></section>
+<p class=cfnone id=cfnone hidden></p>"""
+    js_data = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    cdir = out / "cocktails"; shutil.rmtree(cdir, ignore_errors=True); cdir.mkdir(parents=True)
+    (cdir / "index.html").write_text(f'''<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Cocktails · Crews &amp; Anna's Kitchen</title><meta name=description content="Every cocktail in Crews &amp; Anna's Kitchen. Tap the bottles you have to see what you can make now and what is one bottle away."><link rel=canonical href="{BASE}/cocktails/">{RSS}<style>{PAGE_CSS}{WKCSS}{COCKTAIL_CSS}</style></head>
+<body><main class=cf><nav><a href="/">← Crews &amp; Anna's Kitchen</a> · <a href="/r/">All recipes</a> · <a href="/week/">What’s Cooking</a> · <a href="/follow">Follow along</a></nav><h1>Cocktails</h1><p class=meta>{len(bar)} cocktails. Pick your bottles to see what you can pour. Each page has a plain markdown copy at /r/&lt;slug&gt;.md.</p>
+{finder}</main><script>window.COCKTAILS={js_data};</script><script src="/cocktail-finder.js" defer></script><script src="/week-btn.js" defer></script></body></html>''')
+
 def not_found_page(live, out):
     """Cloudflare Pages serves site/404.html with HTTP 404 for missing paths, including nested ones."""
     out = pathlib.Path(out)
