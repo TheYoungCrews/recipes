@@ -161,7 +161,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 ## Bar
 - bourbon
 - jamaican rum
-- cognac
 - amaro nonino
 - aperol
 - grand marnier

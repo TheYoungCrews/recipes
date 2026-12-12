@@ -1,19 +1,18 @@
 # Home bar
 
-Agents: cocktail briefs use only these unless marked "buy". Fill in with what's actually on the shelf. Updated 2026-11-21 from a shelf photo; bottles marked (?) were hard to read.
+Agents: cocktail briefs use only these unless marked "buy". Fill in with what's actually on the shelf. Updated 2026-12-11.
 
 ## Spirits
-- bourbon
-- rye
+- bourbon (Wild Turkey Rare Breed)
 - blanco tequila (Cazcanes)
 - tequila (Cazcanes, second bottle)
 - mezcal (Rey Campero)
 - mezcal (Del Maguey Vida)
-- gin (Ford's)
+- gin (Sipsmith London Dry)
+- gin (Tanqueray No. Ten)
 - Jamaican rum (Smith & Cross)
-- aged rum (Appleton Estate Reserve)
+- aged rum (Planteray 5 Year)
 - white rum (Planteray 3 Stars)
-- cognac (Pierre Ferrand)
 
 ## Liqueurs / amari / vermouth
 - Cointreau
@@ -28,6 +27,7 @@ Agents: cocktail briefs use only these unless marked "buy". Fill in with what's 
 - Licor 43
 - Chambord
 - St-Germain
+- blanco vermouth (Mata Blanco)
 
 ## Bitters / syrups / mixers
 - angostura bitters
