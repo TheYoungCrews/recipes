@@ -10,6 +10,7 @@ time_minutes: 25
 tags: [pork, iberico, donburi, japanese, rice-bowl, main]
 image: ""
 date_saved: 2026-12-12
+filed_to: recipes/iberico-donburi.md
 ---
 
 Full recipe from Campo Grande's site (the reel gates it behind commenting BOWL) — nothing guessed. Note the 2–3 hour soy-marinated yolk needs a head start; the rest is 25 minutes.
