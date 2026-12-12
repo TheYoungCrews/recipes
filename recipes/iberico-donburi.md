@@ -3,7 +3,7 @@ title: Ibérico Donburi
 slug: iberico-donburi
 type: main
 status: to-try
-tags: [pork, iberico, japanese, rice-bowl, stovetop, weeknight-30]
+tags: [pork, japanese, stovetop, weeknight-30, make-ahead]
 ingredients: [iberico abanico, rice, egg yolks, salt, scallions, liquid aminos, mirin, sake, sugar, garlic, ginger]
 serves: 2
 time_minutes: 25
