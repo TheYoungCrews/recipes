@@ -41,10 +41,12 @@ export function nudge(r, today) {
   return `Rated ${rating}, last made ${w >= 8 ? Math.round(d / 30) + " months" : w + " weeks"} ago`;
 }
 
+/** Plan the week is for meals only: cocktails and mocktails never show on /plan/. */
+export const isMeal = r => !!r && r.kind !== "drink";
+
 export function matchesFilter(r, f) {
+  if (!isMeal(r)) return false;
   switch (f) {
-    case "food": return r.kind === "food";
-    case "drink": return r.kind === "drink";
     case "favorite": return r.status === "favorite";
     case "to-try": return r.status === "to-try";
     case "quick": return r.kind === "food" && ((r.time != null && r.time <= 45) || (r.tags || []).some(t => QUICK_TAGS.includes(t)));
@@ -52,7 +54,7 @@ export function matchesFilter(r, f) {
   }
 }
 
-/** Groups in display order. Within a group: food before drinks, nudges first, then favorites, higher rating, fewer missing, title. */
+/** Groups in display order, meals only. Within a group: nudges first, then favorites, higher rating, fewer missing, title. */
 export function groupRecipes(recipes, { used = new Set(), today = "", filter = "all" } = {}) {
   const g = { ready: [], near: [], rest: [] };
   for (const r of recipes) {
@@ -60,7 +62,7 @@ export function groupRecipes(recipes, { used = new Set(), today = "", filter = "
     const miss = missing(r, used);
     g[groupFor(miss.length)].push({ r, miss, nudge: nudge(r, today) });
   }
-  const rank = x => [x.r.kind === "drink" ? 1 : 0, x.nudge ? 0 : 1, x.r.status === "favorite" ? 0 : 1, -(parseFloat(x.r.rating) || 0), x.miss.length, low(x.r.title)];
+  const rank = x => [x.nudge ? 0 : 1, x.r.status === "favorite" ? 0 : 1, -(parseFloat(x.r.rating) || 0), x.miss.length, low(x.r.title)];
   const cmp = (a, b) => { const A = rank(a), B = rank(b); for (let i = 0; i < A.length; i++) if (A[i] !== B[i]) return A[i] < B[i] ? -1 : 1; return 0; };
   for (const k of Object.keys(g)) g[k].sort(cmp);
   return g;
@@ -89,10 +91,12 @@ export function overlap(r, list, used = new Set()) {
   return missing(r, used).filter(n => have.has(low(n)));
 }
 
-/** What Save sends to POST /api/plan. plan: {recipes, extras}. */
-export function planDiff(picks, plan) {
+/** What Save sends to POST /api/plan. plan: {recipes, extras}.
+    Drinks are never added or taken off from /plan/: a cocktail already on the week (added from its own page) stays as it is. */
+export function planDiff(picks, plan, recipes = []) {
+  const drinks = new Set(recipes.filter(r => !isMeal(r)).map(r => r.slug));
   const cur = new Set([...(plan && plan.recipes || []), ...(plan && plan.extras || [])]), want = new Set(picks);
-  return { add: [...want].filter(s => !cur.has(s)), remove: [...cur].filter(s => !want.has(s)) };
+  return { add: [...want].filter(s => !cur.has(s) && !drinks.has(s)), remove: [...cur].filter(s => !want.has(s) && !drinks.has(s)) };
 }
 
 // ---- Page (browser only)
@@ -121,7 +125,7 @@ if (typeof document !== "undefined" && document.getElementById("plan")) (functio
 
   function card(x, list) {
     const r = x.r, on = picks.has(r.slug);
-    const facts = [r.time ? r.time + " min" : "", stars(r.rating), r.status === "to-try" ? "to try" : r.status === "favorite" ? "favorite" : "", r.kind === "drink" ? "cocktail" : ""].filter(Boolean).join(" · ");
+    const facts = [r.time ? r.time + " min" : "", stars(r.rating), r.status === "to-try" ? "to try" : r.status === "favorite" ? "favorite" : ""].filter(Boolean).join(" · ");
     const ov = on ? [] : overlap(r, list, used);
     return `<li class="pc${on ? " on" : ""}" data-slug="${esc(r.slug)}">
 <div class=pct><a href="/r/${esc(r.slug)}" class=pcn>${esc(r.title)}</a><button type=button class="wkbtn pick${on ? " on" : ""}" aria-pressed="${on}">${on ? "✓ In the week" : "+ Add to week"}</button></div>
@@ -133,7 +137,7 @@ ${ov.length ? `<div class=ov>Already buying ${esc(ov.join(", "))} for your picks
 
   function render() {
     const g = groupRecipes(D.recipes, { used, today, filter });
-    const list = toBuy([...picks], D.recipes, used);
+    const list = toBuy(mealPicks(), D.recipes, used);
     const was = {}; $$(".pg").forEach(el => { was[el.id] = $("details", el).open; });
     const sec = (id, title, sub, xs, open) => `<section class=pg id=g-${id}><details${(("g-" + id) in was ? was["g-" + id] : open) ? " open" : ""}><summary><h2>${title} <small>${xs.length}</small></h2><p class=meta>${sub}</p></summary>
 <ul class=pcs>${xs.map(x => card(x, list)).join("") || '<li class="pc none">Nothing here with this filter.</li>'}</ul></details></section>`;
@@ -144,11 +148,15 @@ ${ov.length ? `<div class=ov>Already buying ${esc(ov.join(", "))} for your picks
     paintBuy(list);
   }
 
+  // Picks shown on this page: meals only. Drinks already on the week stay in picks so Save leaves them alone.
+  const mealPicks = () => [...picks].filter(s => isMeal(byslug.get(s)));
+
   function paintBuy(list) {
-    list = list || toBuy([...picks], D.recipes, used);
-    const diff = planDiff([...picks], plan);
-    $("#bar-count").textContent = `${picks.size} pick${picks.size === 1 ? "" : "s"} · ${list.length} to buy`;
-    const pk = [...picks].map(s => byslug.get(s)).filter(Boolean);
+    const shown = mealPicks();
+    list = list || toBuy(shown, D.recipes, used);
+    const diff = planDiff([...picks], plan, D.recipes);
+    $("#bar-count").textContent = `${shown.length} pick${shown.length === 1 ? "" : "s"} · ${list.length} to buy`;
+    const pk = shown.map(s => byslug.get(s));
     $("#picks").innerHTML = pk.length ? pk.map(r => `<li><a href="/r/${esc(r.slug)}">${esc(r.title)}</a>${inPlan(r.slug) ? " <small>already on</small>" : ""} <button type=button class=unpick data-slug="${esc(r.slug)}" aria-label="Take ${esc(r.title)} off">×</button></li>`).join("") : "<li class=none>Tap + Add to week on a recipe.</li>";
     $("#buy").innerHTML = list.length ? list.map(x => `<li><span>${esc(x.name)}</span>${x.slugs.length > 1 ? `<small class=cov>covers ${x.slugs.length} picks</small>` : ""}</li>`).join("") : `<li class=none>${pk.length ? "Nothing to buy. You have it all." : "Nothing yet."}</li>`;
     const sh = shared(list);
@@ -159,7 +167,7 @@ ${ov.length ? `<div class=ov>Already buying ${esc(ov.join(", "))} for your picks
     $("#offwk").hidden = !off.length;
     $("#save").disabled = !diff.add.length && !diff.remove.length;
     $("#save").textContent = plan ? (diff.add.length || diff.remove.length ? `Save to the week (${diff.add.length + diff.remove.length} change${diff.add.length + diff.remove.length === 1 ? "" : "s"})` : "Saved") : "Save to the week";
-    if (!plan) $("#save").disabled = !picks.size;
+    if (!plan) $("#save").disabled = !shown.length;
   }
 
   function paintInv() {
@@ -224,7 +232,7 @@ ${ov.length ? `<div class=ov>Already buying ${esc(ov.join(", "))} for your picks
       needSignIn($("#gsi2"), say);
       return;
     }
-    const diff = planDiff([...picks], plan);
+    const diff = planDiff([...picks], plan, D.recipes);
     if (!diff.add.length && !diff.remove.length) return say("Nothing to change.");
     $("#save").disabled = true; say("Saving...");
     let done = 0, fail = [], week = plan.week, last = null;

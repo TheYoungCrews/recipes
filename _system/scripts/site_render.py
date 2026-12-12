@@ -816,7 +816,7 @@ def plan_page(out, root):
     js = re.sub(r"^export ", "", (SITE / "plan-week.js").read_text(), flags=re.M)
     (out / "plan-week.js").write_text("(function(){\n" + js + "\n})();\n")
     data = json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
-    chips = [("all", "All"), ("food", "Food"), ("quick", "Quick weeknight"), ("favorite", "Favorites"), ("to-try", "To try"), ("drink", "Cocktails")]
+    chips = [("all", "All"), ("quick", "Quick weeknight"), ("favorite", "Favorites"), ("to-try", "To try")]   # meals only, no cocktails
     chip_html = "".join(f'<button type=button class="chip{" on" if k == "all" else ""}" data-f="{k}">{E(t)}</button>' for k, t in chips)
     nav = '<nav><a href="/">← Crews &amp; Anna\'s Kitchen</a> · <a href="/week/">What’s Cooking</a> · <a href="/r/">All recipes</a> · <a href="/cocktails/">Cocktails</a></nav>'
     page = f"""<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -825,7 +825,7 @@ def plan_page(out, root):
 <style>{PAGE_CSS}{WKCSS}{cook_css()}{PLAN_CSS}</style></head>
 <body><main class=plan id=plan>{nav}
 <h1>Plan the week</h1>
-<p class=lede><span id=wk></span>Pick dinners and drinks, see what you need, then save. Saving updates What’s Cooking and the grocery list.</p>
+<p class=lede><span id=wk></span>Pick dinners, see what you need, then save. Saving updates What’s Cooking and the grocery list.</p>
 <div class=signin id=signin hidden><button type=button id=signin-btn>Sign in to save</button> <span id=signmsg class=wkmsg role=status></span><div class=gsi id=gsi></div></div>
 <div class=pchips role=group aria-label="Filter recipes">{chip_html}</div>
 <div id=groups><p class=meta>Loading recipes...</p></div>

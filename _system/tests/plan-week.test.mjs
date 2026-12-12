@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { missing, groupFor, groupRecipes, toBuy, shared, overlap, nudge, matchesFilter, planDiff, daysBetween } from "../web/plan-week.js";
+import { missing, groupFor, groupRecipes, toBuy, shared, overlap, nudge, matchesFilter, planDiff, daysBetween, isMeal } from "../web/plan-week.js";
 
 const root = path.resolve(fileURLToPath(new URL(".", import.meta.url)), "../..");
 const py = (code) => JSON.parse(execFileSync("python3", ["-c", `import sys, json; sys.path.insert(0, "_system/scripts"); import plan_week as P\n${code}`], { encoding: "utf8", cwd: root }));
@@ -101,7 +101,7 @@ test("missing and groups: 0 ready, 1 to 3 near, 4+ rest; used-up inventory turns
   assert.deepEqual(missing(two, new Set(["lemons", "lemon juice"])), ["Lemon"]);
 });
 
-test("groupRecipes sorts food first, nudges and favorites up, and filters", () => {
+test("groupRecipes leaves cocktails out, sorts nudges and favorites up, and filters", () => {
   const rs = [
     R("drink", [], { kind: "drink" }),
     R("plain", []),
@@ -111,10 +111,14 @@ test("groupRecipes sorts food first, nudges and favorites up, and filters", () =
     R("rest", [need("a"), need("b"), need("c"), need("d")]),
   ];
   const g = groupRecipes(rs, { today: "2026-11-29" });
-  assert.deepEqual(g.ready.map(x => x.r.slug), ["old-five", "fav", "plain", "drink"]);
+  assert.deepEqual(g.ready.map(x => x.r.slug), ["old-five", "fav", "plain"]);
   assert.deepEqual(g.near.map(x => x.r.slug), ["near"]);
   assert.deepEqual(g.rest.map(x => x.r.slug), ["rest"]);
-  assert.deepEqual(groupRecipes(rs, { filter: "drink" }).ready.map(x => x.r.slug), ["drink"]);
+  for (const f of ["all", "food", "drink", "favorite", "to-try", "quick"]) {
+    const gf = groupRecipes(rs, { today: "2026-11-29", filter: f });
+    assert.ok(![...gf.ready, ...gf.near, ...gf.rest].some(x => x.r.kind === "drink"), f);
+  }
+  assert.ok(isMeal(R("m", [])) && !isMeal(R("d", [], { kind: "drink" })) && !isMeal(undefined));
   assert.ok(matchesFilter(R("q", [], { time: 45 }), "quick"));
   assert.ok(!matchesFilter(R("q", [], { time: 90 }), "quick"));
   assert.ok(matchesFilter(R("q", [], { time: null, tags: ["weeknight-30"] }), "quick"));
@@ -143,6 +147,22 @@ test("planDiff: Save adds new picks and takes off un-picked plan entries", () =>
   assert.deepEqual(planDiff(["a", "b"], { recipes: ["b", "c"], extras: ["d"] }), { add: ["a"], remove: ["c", "d"] });
   assert.deepEqual(planDiff(["a"], null), { add: ["a"], remove: [] });
 });
+
+test("Plan the week never shows cocktails, and Save leaves drinks already on the week alone", () => {
+  const rs = [R("soup", []), R("bread", []), R("nog", [], { kind: "drink" }), R("plane", [], { kind: "drink" })];
+  // A week that already has cocktails as extras (like 2026-W48) plus an old draft that picked a cocktail.
+  const plan = { recipes: ["soup"], extras: ["nog"] };
+  assert.deepEqual(planDiff(["soup", "bread", "nog"], plan, rs), { add: ["bread"], remove: [] });
+  assert.deepEqual(planDiff(["bread"], plan, rs), { add: ["bread"], remove: ["soup"] });          // nog stays
+  assert.deepEqual(planDiff(["soup", "plane"], plan, rs), { add: [], remove: [] });               // plane is never added
+  const render = readFileSync(path.join(root, "_system/scripts/site_render.py"), "utf8");
+  const page = render.slice(render.indexOf("def plan_page"), render.indexOf("# ---- /follow"));
+  assert.doesNotMatch(page, /"drink"|Cocktails"\)|and drinks/);
+  assert.match(page, /chips = \[\("all", "All"\), \("quick", "Quick weeknight"\), \("favorite", "Favorites"\), \("to-try", "To try"\)\]/);
+  const js = readFileSync(path.join(root, "_system/web/plan-week.js"), "utf8");
+  assert.match(js, /const mealPicks = \(\) => \[\.\.\.picks\]\.filter\(s => isMeal\(byslug\.get\(s\)\)\)/);
+});
+
 
 test("/plan/ page: header link, same /api/plan and /api/inventory endpoints, site style, no em dashes", () => {
   const render = readFileSync(path.join(root, "_system/scripts/site_render.py"), "utf8");
