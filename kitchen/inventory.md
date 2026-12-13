@@ -174,3 +174,4 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - sheet cold thawed puff pastry
 - sake
 - denver steaks
+- cayenne
