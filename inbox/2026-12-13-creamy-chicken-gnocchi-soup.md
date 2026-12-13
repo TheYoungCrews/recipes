@@ -1,4 +1,5 @@
 ---
+filed_to: recipes/creamy-chicken-gnocchi-soup.md
 title: Creamy Chicken Gnocchi Soup
 slug: creamy-chicken-gnocchi-soup
 type: soup-bowl

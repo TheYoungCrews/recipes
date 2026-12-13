@@ -1,4 +1,5 @@
 ---
+filed_to: recipes/thai-red-peanut-chicken-with-brothy-rice.md
 title: Thai Red Peanut Chicken with Brothy Rice
 slug: thai-red-peanut-chicken-with-brothy-rice
 type: soup-bowl
