@@ -376,7 +376,7 @@ def render(items, staples, root):
     static_pages(live, out)
     not_found_page(live, out)
     week_page(live, out)
-    plan_page(out, root)
+    plan_page(out, root, live)
     follow_page(live, out)
     thanksgiving_drinks_page(out)
     # /add paste page (human fallback) + OpenAPI for GPT Actions / agents
@@ -728,25 +728,18 @@ WEEK_CSS = """.meals{list-style:none;padding:0}.wk h2 small{font:15px -apple-sys
 .signrow .sbtn{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:999px;border:1.5px solid #5f7f5a;background:#fffdf7;color:#2f3a2c;font:600 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer;overflow:hidden;white-space:nowrap;padding:0 14px;box-sizing:border-box;width:100%;margin:0;min-width:0;box-shadow:none}
 .signrow .sbtn:hover{background:#eef3ea}.sbtn:disabled{opacity:.6}
 .gsiover{position:absolute;inset:0;opacity:.001;display:flex;align-items:center;justify-content:center}.gsiover iframe{transform:scale(1.15)}"""
-def week_page(live, out, g=None):
-    import groceries
-    wdir = out / "week"; shutil.rmtree(wdir, ignore_errors=True); wdir.mkdir(parents=True)
-    if g is None: g = groceries.build()
-    by = {r["slug"]: r for r in live}
-    head = lambda t: f'''<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<title>{t} · Crews &amp; Anna's Kitchen</title><meta name=description content="What’s Cooking: this week's dinners and grocery list."><link rel=canonical href="{BASE}/week/">
-<link rel=alternate type="text/markdown" href="/week.md">{RSS}<meta name=theme-color content="#7f9a7a"><link rel=icon type=image/png href="/icon-180.png"><link rel=apple-touch-icon href="/icon-180.png">
-<style>{PAGE_CSS}{WEEK_CSS}{WKCSS}</style></head>'''
-    nav = '<nav><a href="/">← Crews &amp; Anna\'s Kitchen</a> · <a href="/plan/">Plan the week</a> · <a href="/week.md">Markdown</a> · <a href="/week.json">JSON</a> · <a href="/r/">All recipes</a> · <a href="/cocktails/">Cocktails</a> · <a href="/follow">Follow along</a></nav>'
-    if not g:
-        (wdir / "index.html").write_text(head("What’s Cooking") + f"<body><main class=wk>{nav}<h1>What’s Cooking</h1><p>No plan yet. <a href=/plan/>Plan the week</a> to pick dinners.</p></main></body></html>")
-        (out / "week.md").write_text("# What’s Cooking\n\nNo plan yet.\n"); (out / "week.json").write_text("null"); (out / "groceries.txt").write_text(""); return
-    d = datetime.date.fromisoformat(g["starts"]); end = d + datetime.timedelta(days=6)
-    span = f'{d.strftime("%b %-d")} to {end.strftime("%b %-d") if end.month != d.month else end.strftime("%-d")}'
+def week_span(starts):
+    """'Dec 7 to 13' (or 'Nov 30 to Dec 6'). week-live.js has the same rule."""
+    d = datetime.date.fromisoformat(starts); end = d + datetime.timedelta(days=6)
+    return f'{d.strftime("%b %-d")} to {end.strftime("%b %-d") if end.month != d.month else end.strftime("%-d")}'
+
+def week_body(g, facts):
+    """The live part of /week/: dinners, extras and the grocery list. week-live.js renders the same markup in the
+    browser from GET /api/plan, so signed-in phones see changes right away (checked by _system/tests/week-live.test.mjs).
+    facts: {slug: "Serves 2 · 25 min · To try"}."""
     meals, extras = [], []
     for m in g["meals"]:
-        r = by.get(m["slug"]); facts = " · ".join(_facts(r)) if r else ""
-        li = f'<li><b><a href="/r/{E(m["slug"])}">{E(m["title"])}</a></b>{rmbtn(m["slug"], m["title"])}<br><span class=meta>{E(m["night"]) + " · " if m.get("kind") != "extra" else ""}{E(facts)}</span></li>'
+        li = f'<li><b><a href="/r/{E(m["slug"])}">{E(m["title"])}</a></b>{rmbtn(m["slug"], m["title"])}<br><span class=meta>{E(m["night"]) + " · " if m.get("kind") != "extra" else ""}{E(facts.get(m["slug"], ""))}</span></li>'
         (extras if m.get("kind") == "extra" else meals).append(li)
     keys = {i["line"]: i["key"] for i in g["detail"]}
     # Each line gets a hidden 'already have' checkbox; week-btn.js shows them for signed-in cooks (plain list otherwise).
@@ -755,22 +748,49 @@ def week_page(live, out, g=None):
     if g["optional"]: gl += "<h3>optional</h3><ul>" + "".join(gli(x) for x in g["optional"]) + "</ul>"
     if g["have"]: gl += ('<h3>Already have</h3><ul class=got>' + "".join(f'<li><label><input type=checkbox class=have data-have="{E(h["on_hand"])}" checked hidden><span>{E(h["line"])}</span></label></li>' for h in g["have"]) + "</ul>")
     if g.get("in_house"): gl += ('<h3>In the house</h3><ul class=got>' + "".join(f'<li><span>{E(h["line"])}</span></li>' for h in g["in_house"]) + "</ul>")
-    body = [nav, f'<h1>What’s Cooking</h1><p class=meta>{E(span)} · dinners for {E(str(g["serves"]))}</p>']
-    if g["note"]: body.append(f"<p>{inline(plain_md(g['note']))}</p>")
+    body = ['<h2>Dinners</h2><ul class=meals>' + ("".join(meals) or '<li class=none>Nothing planned yet. <a href="/plan/">Plan the week</a></li>') + "</ul>"]
+    if extras: body.append('<h2>Also this week <small>bakes, sides, anytime</small></h2><ul class=meals>' + "".join(extras) + "</ul>")
+    body.append(f'<h2>Grocery list</h2><p class=havemsg role=status hidden>Check what you already have or just bought. It moves to Already have and goes into the inventory.</p><div class=gl>{gl}</div>')
+    if g["staples_assumed"]: body.append(f'<p class=staples>Not on the list because we keep them stocked: {E(", ".join(g["staples_assumed"]))}. Running low? Add them.</p>')
+    return "\n".join(body)
+
+def week_facts(live):
+    return {r["slug"]: " · ".join(_facts(r)) for r in live}
+
+def week_page(live, out, g=None):
+    import groceries
+    wdir = out / "week"; shutil.rmtree(wdir, ignore_errors=True); wdir.mkdir(parents=True)
+    if g is None: g = groceries.build()
+    head = lambda t: f'''<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>{t} · Crews &amp; Anna's Kitchen</title><meta name=description content="What’s Cooking: this week's dinners and grocery list."><link rel=canonical href="{BASE}/week/">
+<link rel=alternate type="text/markdown" href="/week.md">{RSS}<meta name=theme-color content="#7f9a7a"><link rel=icon type=image/png href="/icon-180.png"><link rel=apple-touch-icon href="/icon-180.png">
+<style>{PAGE_CSS}{WEEK_CSS}{WKCSS}.meals li.none{{color:#7a7266}}</style></head>'''
+    nav = '<nav><a href="/">← Crews &amp; Anna\'s Kitchen</a> · <a href="/plan/">Plan the week</a> · <a href="/week.md">Markdown</a> · <a href="/week.json">JSON</a> · <a href="/r/">All recipes</a> · <a href="/cocktails/">Cocktails</a> · <a href="/follow">Follow along</a></nav>'
+    span = week_span(g["starts"])
+    body = [nav, f'<h1>What’s Cooking</h1><p class=meta><span id=wkspan>{E(span)}</span> · dinners for {E(str(g["serves"]))}</p>']
+    if g["note"]: body.append(f"<p id=wknote>{inline(plain_md(g['note']))}</p>")
     body.append('<p class=wkedit hidden><button type=button class=wksign>Sign in to edit this week</button> <span class=wkmsg role=status></span></p><div class=gsi></div>')
     body.append('<p class=planlink><a href="/plan/">Plan the week: see what you can cook with what’s in the house</a></p>')
-    body.append('<h2>Dinners</h2><ul class=meals>' + "".join(meals) + "</ul>")
-    if extras: body.append('<h2>Also this week <small>bakes, sides, anytime</small></h2><ul class=meals>' + "".join(extras) + "</ul>")
-    body.append(f'<h2>Grocery list</h2><p class=havemsg role=status hidden>Check what you already have or just bought. It is added to the inventory and moves to Already have after the next rebuild (about a minute).</p><div class=gl>{gl}</div>')
-    if g["staples_assumed"]: body.append(f'<p class=staples>Not on the list because we keep them stocked: {E(", ".join(g["staples_assumed"]))}. Running low? Add them.</p>')
+    body.append(f'<div id=wklive data-week="{E(g["week"])}">' + week_body(g, week_facts(live)) + "</div>")
     (wdir / "index.html").write_text(head(f"What’s Cooking, {span}") + "<body><main class=wk>\n" + "\n".join(body)
-        + f'\n</main><footer>From <a href="/">Crews &amp; Anna\'s Kitchen</a>. <a href="/follow">Follow along</a>. Plan: <a href="https://github.com/TheYoungCrews/recipes/blob/main/{E(g["plan_file"])}">{E(g["plan_file"])}</a> · plain text: <a href="/week.md">/week.md</a></footer><script src="/cook.js" defer></script><script src="/week-btn.js" defer></script></body></html>')
+        + f'\n</main><footer>From <a href="/">Crews &amp; Anna\'s Kitchen</a>. <a href="/follow">Follow along</a>. Plan: <a href="https://github.com/TheYoungCrews/recipes/blob/main/{E(g["plan_file"])}">{E(g["plan_file"])}</a> · plain text: <a href="/week.md">/week.md</a></footer><script src="/cook.js" defer></script><script src="/week-live.js" defer></script><script src="/week-btn.js" defer></script></body></html>')
     (out / "week.md").write_text(groceries.to_md(g, BASE) + f"\nPage: {BASE}/week/\n")
     g2 = {k: v for k, v in g.items() if k != "detail"}
     g2["url"], g2["md_url"] = f"{BASE}/week/", f"{BASE}/week.md"
     g2["items"] = [{"line": i["line"], "short": i["short"], "key": i["key"], "section": i["section"], "optional": i["optional"], "recipes": i["recipes"]} for i in g["detail"]]
     (out / "week.json").write_text(json.dumps(g2, ensure_ascii=False, indent=1))
     (out / "groceries.txt").write_text(groceries.to_txt(g))   # feed for the Sync Groceries Shortcut
+    js = re.sub(r"^export ", "", (SITE / "week-live.js").read_text(), flags=re.M)
+    (out / "week-live.js").write_text("(function(){\n" + js + "\n})();\n")
+
+def week_data(live, root):
+    """What week-live.js needs to build the grocery list in the browser (the "grocery" key of /plan.json):
+    every recipe's Our version checklist, staples, inventory and short-name overrides, read the same way groceries.py reads them."""
+    import groceries
+    rs = groceries.load_recipes(); facts = week_facts(live)
+    recipes = {slug: {"title": fm.get("title", slug), "serves": fm.get("serves", ""), "time_minutes": fm.get("time_minutes", ""),
+                      "lines": groceries.checklist(body), "facts": facts.get(slug, "")} for slug, (fm, body) in sorted(rs.items())}
+    return {"recipes": recipes, "staples": groceries.staples(), "inventory": groceries.inventory(pathlib.Path(root) / "kitchen/inventory.md"), "names": groceries.grocery_names()}
 
 
 # ---- /plan/: Plan the week. Groups recipes by what's missing from the house (plan_week.py), saves through /api/plan.
@@ -798,7 +818,7 @@ PLAN_CSS = """main.plan{padding:18px 16px 120px}@media(min-width:600px){main.pla
 .sheet li.none{color:#7a7266}.cov{background:#7f9a7a;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;white-space:nowrap}
 .unpick{border:1px solid #d5cdb8;background:#fffdf7;color:#7a7266;border-radius:999px;width:30px;height:30px;font-size:18px;line-height:1;cursor:pointer}
 #sheet-close{position:sticky;top:0;float:right;border:none;background:none;font-size:26px;color:#7a7266;cursor:pointer}
-#save{width:100%;margin-top:14px;font:700 17px -apple-system,BlinkMacSystemFont,sans-serif;background:#4f6b4c;color:#fff;border:none;border-radius:999px;padding:13px;cursor:pointer}#save:disabled{opacity:.55}
+.pc .wkbtn.busy{opacity:.7}.toast{position:fixed;left:12px;right:12px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:40;margin:0 auto;max-width:420px;background:#2a2723;color:#fffdf6;border-radius:12px;padding:10px 14px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .smart{font-size:14px;color:#4f6b4c;margin:8px 0 0;font-weight:600}.offwk{font-size:14px;color:#8a5a12;margin:8px 0 0}
 .pmsg{font-size:14px;color:#4b463e;margin:10px 0 0}.inv details>summary{cursor:pointer}.inv h2{display:inline}
 .inv h3{font:700 13px -apple-system,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:#7f9a7a;margin:16px 0 4px}
@@ -807,12 +827,13 @@ PLAN_CSS = """main.plan{padding:18px 16px 120px}@media(min-width:600px){main.pla
 .useup{flex:none;font:600 13px -apple-system,sans-serif;background:#fffdf7;color:#7a7266;border:1px solid #d5cdb8;border-radius:999px;padding:5px 11px;cursor:pointer}
 .signin{margin:6px 0}.signin button{font:600 14px -apple-system,sans-serif;background:#fffdf7;color:#4f6b4c;border:2px solid #7f9a7a;border-radius:999px;padding:7px 14px;cursor:pointer}"""
 
-def plan_page(out, root):
-    """/plan/ and /plan.json. Recipes grouped by what's missing (plan_week.py); Save goes through POST /api/plan."""
+def plan_page(out, root, live=None):
+    """/plan/ and /plan.json. Recipes grouped by what's missing (plan_week.py); each tap saves through POST /api/plan.
+    /plan.json also carries "grocery" (week_data) for the live /week/ page."""
     import plan_week
     d = plan_week.build(plan_week.load_items(root), root)
     pdir = out / "plan"; shutil.rmtree(pdir, ignore_errors=True); pdir.mkdir(parents=True)
-    (out / "plan.json").write_text(json.dumps(d, ensure_ascii=False))
+    (out / "plan.json").write_text(json.dumps({**d, "grocery": week_data(live or [], root)}, ensure_ascii=False))
     js = re.sub(r"^export ", "", (SITE / "plan-week.js").read_text(), flags=re.M)
     (out / "plan-week.js").write_text("(function(){\n" + js + "\n})();\n")
     data = json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
@@ -825,7 +846,7 @@ def plan_page(out, root):
 <style>{PAGE_CSS}{WKCSS}{cook_css()}{PLAN_CSS}</style></head>
 <body><main class=plan id=plan>{nav}
 <h1>Plan the week</h1>
-<p class=lede><span id=wk></span>Pick dinners, see what you need, then save. Saving updates What’s Cooking and the grocery list.</p>
+<p class=lede><span id=wk></span>Tap + Add to week and it saves right away. What’s Cooking and the grocery list update on both phones.</p>
 <div class=signin id=signin hidden><button type=button id=signin-btn>Sign in to save</button> <span id=signmsg class=wkmsg role=status></span><div class=gsi id=gsi></div></div>
 <div class=pchips role=group aria-label="Filter recipes">{chip_html}</div>
 <div id=groups><p class=meta>Loading recipes...</p></div>
@@ -836,9 +857,9 @@ def plan_page(out, root):
 </main>
 <div class=sheet id=sheet hidden role=dialog aria-label="This week's picks"><button type=button id=sheet-close aria-label=Close>×</button>
 <h2>This week</h2><ul id=picks></ul>
-<h2>To buy</h2><ul id=buy></ul><p class=smart id=shared hidden></p><p class=offwk id=offwk hidden></p>
-<button type=button id=save>Save to the week</button><p id=msg class=pmsg role=status hidden></p><div class=gsi id=gsi2></div>
-<p class=meta>Saved picks show on <a href="/week/">What’s Cooking</a>. The grocery list there (and the Groceries reminders sync) builds from them.</p></div>
+<h2>To buy</h2><ul id=buy></ul><p class=smart id=shared hidden></p>
+<p class=meta>Every tap is saved. See the dinners and the full grocery list on <a href="/week/">What’s Cooking</a> (the Groceries reminders sync builds from it too).</p></div>
+<p id=msg class="pmsg toast" role=status aria-live=polite hidden></p>
 <div class=pbar><button type=button id=bar-open aria-expanded=false aria-controls=sheet><span id=bar-count>0 picks · 0 to buy</span></button></div>
 <script>window.PLAN={data};</script><script src="/cook.js" defer></script><script src="/plan-week.js" defer></script></body></html>"""
     (pdir / "index.html").write_text(page)

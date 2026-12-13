@@ -49,6 +49,12 @@ export function readPlan(md) {
   const [fm] = split(md);
   return { recipes: getList(fm, "recipes"), nights: getList(fm, "nights"), extras: getList(fm, "extras"), on_hand: getList(fm, "on_hand") };
 }
+/** The rest of the plan the live /week/ page needs: serves, add lines and the note under the frontmatter. */
+export function readMeta(md) {
+  const [fm, body] = split(md), m = /^serves:[ \t]*([^#\n]*)/m.exec(fm);
+  return { serves: m ? m[1].trim().replace(/^['"]|['"]$/g, "") || "2" : "2", add: getList(fm, "add"), note: body.trim() };
+}
+export const okWeek = w => /^\d{4}-W\d{2}$/.test(String(w || ""));
 /** action add|remove. as: "dinner" | "extra". night: mon..sun|any (dinners only). Returns { md, changed, as }. */
 export function editPlan(md, { action, slug, as = "dinner", night = "any" }) {
   let [fm, body] = split(md);

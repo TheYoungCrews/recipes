@@ -1,7 +1,8 @@
 // /plan/ "Plan the week". Pure helpers are exported for node tests (_system/tests/plan-week.test.mjs);
 // the build strips "export " and serves this file as /plan-week.js. Data: window.PLAN from _system/scripts/plan_week.py.
-// Saving goes through the same POST /api/plan that "+ Add to What's Cooking" uses, one recipe at a time, so
-// plans/<week>.md stays the single source of truth and /week/ plus /groceries.txt rebuild from it.
+// Every tap saves right away through the same POST /api/plan that "+ Add to What's Cooking" uses, one recipe per tap, so
+// plans/<week>.md stays the single source of truth. The page re-reads GET /api/plan on focus and every few seconds,
+// so Crews and Anna see each other's picks; nothing ever sends a remove for a recipe that phone didn't tap.
 // "Used it up" goes through POST /api/inventory {action: "remove"} (the same exact-name remove the Reminders shortcut uses).
 
 export const QUICK_TAGS = ["quick-20", "weeknight-30", "weeknight-45"];
@@ -91,13 +92,51 @@ export function overlap(r, list, used = new Set()) {
   return missing(r, used).filter(n => have.has(low(n)));
 }
 
-/** What Save sends to POST /api/plan. plan: {recipes, extras}.
-    Drinks are never added or taken off from /plan/: a cocktail already on the week (added from its own page) stays as it is. */
-export function planDiff(picks, plan, recipes = []) {
-  const drinks = new Set(recipes.filter(r => !isMeal(r)).map(r => r.slug));
-  const cur = new Set([...(plan && plan.recipes || []), ...(plan && plan.extras || [])]), want = new Set(picks);
-  return { add: [...want].filter(s => !cur.has(s) && !drinks.has(s)), remove: [...cur].filter(s => !want.has(s) && !drinks.has(s)) };
+/** On the week right now, counting taps still saving. pending: Map slug -> wanted state (true on, false off). */
+export function isOn(slug, plan, pending) {
+  if (pending && pending.has(slug)) return pending.get(slug);
+  return !!plan && ((plan.recipes || []).includes(slug) || (plan.extras || []).includes(slug));
 }
+
+/** Meal picks on the week (saved or saving). Drinks added from their own pages are never shown here, and never touched. */
+export function weekPicks(plan, pending, recipes) {
+  const meals = new Set(recipes.filter(isMeal).map(r => r.slug));
+  const all = [...(plan && plan.recipes || []), ...(plan && plan.extras || []), ...(pending ? pending.keys() : [])];
+  return [...new Set(all)].filter(s => meals.has(s) && isOn(s, plan, pending));
+}
+
+/** Tap-to-save. Each tap sends exactly one {slug, action, week} to POST /api/plan (the same atomic call as the recipe pages),
+    shows the new state right away, rolls back with an error if the save fails, and never sends a remove for anything the
+    phone did not tap, so two people planning at once can't erase each other's picks.
+    post(body) -> Promise<{ok, status, j}>. A refresh (GET /api/plan) is only applied when no tap is saving and none finished
+    since it started, so a slow refresh can't undo a fresh tap. */
+export function makeToggler({ post, onChange = () => {}, onError = () => {} }) {
+  const pending = new Map(), latest = new Map();
+  let plan = null, seq = 0, writes = 0, inflight = 0;
+  return {
+    pending,
+    get plan() { return plan; },
+    get busy() { return inflight > 0; },
+    stamp: () => writes,
+    load(p) { plan = p; onChange(); },
+    refresh(p, stamp) { if (inflight || stamp !== writes) return false; plan = p; onChange(); return true; },
+    toggle(slug) {
+      const want = !isOn(slug, plan, pending), id = ++seq;
+      pending.set(slug, want); latest.set(slug, id); inflight++; onChange();
+      const done = x => {
+        inflight--; writes++;
+        if (x.ok && x.j && x.j.plan) plan = { ...plan, ...x.j.plan, week: x.j.week || (plan && plan.week) };
+        if (latest.get(slug) === id) { pending.delete(slug); latest.delete(slug); }
+        if (!x.ok) onError(slug, want, x);
+        onChange();
+        return x;
+      };
+      return post({ slug, action: want ? "add" : "remove", week: plan && plan.week }).then(done, () => done({ ok: false, status: 0, j: {} }));
+    },
+  };
+}
+
+export const POLL_MS = 10000;
 
 // ---- Page (browser only)
 if (typeof document !== "undefined" && document.getElementById("plan")) (function () {
@@ -108,9 +147,10 @@ if (typeof document !== "undefined" && document.getElementById("plan")) (functio
   const today = ny();
   const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
   const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  try { localStorage.removeItem("planDraft"); } catch (e) {}   // old full-list drafts: gone, the live plan is the only list
   const invNames = new Set(D.inventory.map(i => low(i.name)));
   let used = new Set(load("planUsed", []).filter(n => invNames.has(n)));   // drops names the rebuild already took off
-  let draft = load("planDraft", null), picks = new Set(draft || []), plan = null, filter = "all", signedIn = false;
+  let filter = "all", signedIn = false, getting = false, toastT = 0;
   const byslug = new Map(D.recipes.map(r => [r.slug, r]));
   const hdrs = () => window.KAUTH && window.KAUTH.headers ? window.KAUTH.headers() : { "content-type": "application/json" };
   let queue = Promise.resolve();
@@ -119,137 +159,119 @@ if (typeof document !== "undefined" && document.getElementById("plan")) (functio
       .then(r => r.json().then(j => ({ ok: r.ok, status: r.status, j }), () => ({ ok: r.ok, status: r.status, j: {} })));
     const p = queue.then(run, run); queue = p.catch(() => {}); return p;
   }
-  const saveDraft = () => { draft = [...picks]; store("planDraft", draft); };
-  const inPlan = s => !!plan && (plan.recipes.includes(s) || plan.extras.includes(s));
+  const say = (t, ms = 4000) => { const m = $("#msg"); m.textContent = t; m.hidden = !t; clearTimeout(toastT); if (t && ms) toastT = setTimeout(() => { m.hidden = true; }, ms); };
+  const sayInv = t => { const m = $("#invmsg"); m.textContent = t; m.hidden = !t; };
+  const title = s => (byslug.get(s) || { title: s }).title;
+  const T = makeToggler({
+    post: body => post("/api/plan", body),
+    onChange: () => render(),
+    onError: (slug, want, x) => {
+      if (x.status === 409 && x.j && x.j.stale) { say(x.j.error, 8000); refreshNow(true); return; }
+      say("Couldn't " + (want ? "add " : "take off ") + title(slug) + ". " + ((x.j && x.j.error) || "Check your connection and try again."), 8000);
+      refreshNow(true);
+    },
+  });
   const stars = v => { const n = parseFloat(v); return n ? "★".repeat(Math.floor(n)) + (n % 1 >= .5 ? "½" : "") : ""; };
+  const on = s => isOn(s, T.plan, T.pending);
 
   function card(x, list) {
-    const r = x.r, on = picks.has(r.slug);
+    const r = x.r, o = on(r.slug), saving = T.pending.has(r.slug);
     const facts = [r.time ? r.time + " min" : "", stars(r.rating), r.status === "to-try" ? "to try" : r.status === "favorite" ? "favorite" : ""].filter(Boolean).join(" · ");
-    const ov = on ? [] : overlap(r, list, used);
-    return `<li class="pc${on ? " on" : ""}" data-slug="${esc(r.slug)}">
-<div class=pct><a href="/r/${esc(r.slug)}" class=pcn>${esc(r.title)}</a><button type=button class="wkbtn pick${on ? " on" : ""}" aria-pressed="${on}">${on ? "✓ In the week" : "+ Add to week"}</button></div>
-<div class=meta>${esc(facts)}${inPlan(r.slug) ? ' · <b class=inwk>on What’s Cooking</b>' : ""}</div>
-${x.nudge ? `<div class=nudge>⭐ ${esc(x.nudge)}</div>` : ""}
-${x.miss.length ? `<div class=need>Need: ${x.miss.map(m => `<span>${esc(m)}</span>`).join("")}</div>` : '<div class=need ok>Have everything</div>'}
-${ov.length ? `<div class=ov>Already buying ${esc(ov.join(", "))} for your picks</div>` : ""}</li>`;
+    const ov = o ? [] : overlap(r, list, used);
+    return '<li class="pc' + (o ? " on" : "") + '" data-slug="' + esc(r.slug) + '">' +
+      '<div class=pct><a href="/r/' + esc(r.slug) + '" class=pcn>' + esc(r.title) + '</a><button type=button class="wkbtn pick' + (o ? " on" : "") + (saving ? " busy" : "") + '" aria-pressed="' + o + '"' + (saving ? " aria-busy=true" : "") + ">" + (o ? "✓ In the week" : "+ Add to week") + "</button></div>" +
+      "<div class=meta>" + esc(facts) + "</div>" +
+      (x.nudge ? "<div class=nudge>⭐ " + esc(x.nudge) + "</div>" : "") +
+      (x.miss.length ? "<div class=need>Need: " + x.miss.map(m => "<span>" + esc(m) + "</span>").join("") + "</div>" : "<div class=\"need ok\">Have everything</div>") +
+      (ov.length ? "<div class=ov>Already buying " + esc(ov.join(", ")) + " for your picks</div>" : "") + "</li>";
   }
 
   function render() {
+    const picks = weekPicks(T.plan, T.pending, D.recipes);
     const g = groupRecipes(D.recipes, { used, today, filter });
-    const list = toBuy(mealPicks(), D.recipes, used);
+    const list = toBuy(picks, D.recipes, used);
     const was = {}; $$(".pg").forEach(el => { was[el.id] = $("details", el).open; });
-    const sec = (id, title, sub, xs, open) => `<section class=pg id=g-${id}><details${(("g-" + id) in was ? was["g-" + id] : open) ? " open" : ""}><summary><h2>${title} <small>${xs.length}</small></h2><p class=meta>${sub}</p></summary>
-<ul class=pcs>${xs.map(x => card(x, list)).join("") || '<li class="pc none">Nothing here with this filter.</li>'}</ul></details></section>`;
+    const sec = (id, title, sub, xs, open) => '<section class=pg id=g-' + id + "><details" + ((("g-" + id) in was ? was["g-" + id] : open) ? " open" : "") + "><summary><h2>" + title + " <small>" + xs.length + "</small></h2><p class=meta>" + sub + "</p></summary>" +
+      "<ul class=pcs>" + (xs.map(x => card(x, list)).join("") || '<li class="pc none">Nothing here with this filter.</li>') + "</ul></details></section>";
     $("#groups").innerHTML =
       sec("ready", "Ready to cook", "Everything is in the house or a pantry staple.", g.ready, true) +
       sec("near", "Need 1 to 3 things", "A short trip. The missing items are listed on each card.", g.near, true) +
       sec("rest", "Everything else", "Needs 4 or more things.", g.rest, false);
-    paintBuy(list);
+    paintBuy(picks, list);
   }
 
-  // Picks shown on this page: meals only. Drinks already on the week stay in picks so Save leaves them alone.
-  const mealPicks = () => [...picks].filter(s => isMeal(byslug.get(s)));
-
-  function paintBuy(list) {
-    const shown = mealPicks();
-    list = list || toBuy(shown, D.recipes, used);
-    const diff = planDiff([...picks], plan, D.recipes);
-    $("#bar-count").textContent = `${shown.length} pick${shown.length === 1 ? "" : "s"} · ${list.length} to buy`;
-    const pk = shown.map(s => byslug.get(s));
-    $("#picks").innerHTML = pk.length ? pk.map(r => `<li><a href="/r/${esc(r.slug)}">${esc(r.title)}</a>${inPlan(r.slug) ? " <small>already on</small>" : ""} <button type=button class=unpick data-slug="${esc(r.slug)}" aria-label="Take ${esc(r.title)} off">×</button></li>`).join("") : "<li class=none>Tap + Add to week on a recipe.</li>";
-    $("#buy").innerHTML = list.length ? list.map(x => `<li><span>${esc(x.name)}</span>${x.slugs.length > 1 ? `<small class=cov>covers ${x.slugs.length} picks</small>` : ""}</li>`).join("") : `<li class=none>${pk.length ? "Nothing to buy. You have it all." : "Nothing yet."}</li>`;
+  function paintBuy(picks, list) {
+    $("#bar-count").textContent = picks.length + " pick" + (picks.length === 1 ? "" : "s") + " · " + list.length + " to buy" + (T.busy ? " · saving" : "");
+    $("#picks").innerHTML = picks.length ? picks.map(s => '<li><a href="/r/' + esc(s) + '">' + esc(title(s)) + "</a>" + (T.pending.has(s) ? " <small>saving</small>" : "") + ' <button type=button class=unpick data-slug="' + esc(s) + '" aria-label="Take ' + esc(title(s)) + ' off">×</button></li>').join("") : "<li class=none>Tap + Add to week on a recipe.</li>";
+    $("#buy").innerHTML = list.length ? list.map(x => "<li><span>" + esc(x.name) + "</span>" + (x.slugs.length > 1 ? "<small class=cov>covers " + x.slugs.length + " picks</small>" : "") + "</li>").join("") : "<li class=none>" + (picks.length ? "Nothing to buy. You have it all." : "Nothing yet.") + "</li>";
     const sh = shared(list);
     $("#shared").textContent = sh.length ? "Smart buys: " + sh.join(", ") + "." : "";
     $("#shared").hidden = !sh.length;
-    const off = diff.remove.map(s => (byslug.get(s) || { title: s }).title);
-    $("#offwk").textContent = off.length ? "Save also takes off: " + off.join(", ") + "." : "";
-    $("#offwk").hidden = !off.length;
-    $("#save").disabled = !diff.add.length && !diff.remove.length;
-    $("#save").textContent = plan ? (diff.add.length || diff.remove.length ? `Save to the week (${diff.add.length + diff.remove.length} change${diff.add.length + diff.remove.length === 1 ? "" : "s"})` : "Saved") : "Save to the week";
-    if (!plan) $("#save").disabled = !shown.length;
   }
 
   function paintInv() {
     const secs = {};
     for (const i of D.inventory) (secs[i.section || "Other"] = secs[i.section || "Other"] || []).push(i);
-    $("#inv").innerHTML = Object.keys(secs).map(s => `<h3>${esc(s)}</h3><ul>` + secs[s].map(i => {
+    $("#inv").innerHTML = Object.keys(secs).map(s => "<h3>" + esc(s) + "</h3><ul>" + secs[s].map(i => {
       const u = used.has(low(i.name));
-      return `<li class="${u ? "gone" : ""}${i.used_by ? " hot" : ""}"><span>${esc(i.line)}</span><button type=button class=useup data-name="${esc(i.name)}">${u ? "Undo" : "Used it up"}</button></li>`;
+      return '<li class="' + (u ? "gone" : "") + (i.used_by ? " hot" : "") + '"><span>' + esc(i.line) + '</span><button type=button class=useup data-name="' + esc(i.name) + '">' + (u ? "Undo" : "Used it up") + "</button></li>";
     }).join("") + "</ul>").join("");
     $("#invcount").textContent = D.inventory.length - used.size;
   }
-
-  const say = t => { const m = $("#msg"); m.textContent = t; m.hidden = !t; };
-  const sayInv = t => { const m = $("#invmsg"); m.textContent = t; m.hidden = !t; };
 
   function needSignIn(slot, sayFn) {
     if (!window.KAUTH || !window.KAUTH.signIn) { sayFn("Sign in on a recipe page first, then come back."); return; }
     window.KAUTH.signIn(slot, sayFn);
   }
+  function weekLabel(p) {
+    if (!p || !p.starts) return;
+    const d = new Date(p.starts + "T12:00:00");
+    $("#wk").textContent = "Week of " + d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ". ";
+  }
 
+  // The live plan: signed in, GET /api/plan (no cache); signed out, the public /week.json (read only).
   function loadPlan() {
-    return fetch("/api/plan", { credentials: "same-origin", headers: hdrs() }).then(r => {
+    return fetch("/api/plan", { credentials: "same-origin", headers: hdrs(), cache: "no-store" }).then(r => {
       if (r.ok) return r.json().then(p => { signedIn = true; return p; });
       return fetch("/week.json").then(x => x.ok ? x.json() : null).then(w => {
         if (!w || !w.meals) return null;
         return { week: w.week, starts: w.starts, recipes: w.meals.filter(m => m.kind !== "extra").map(m => m.slug), extras: w.meals.filter(m => m.kind === "extra").map(m => m.slug), public: true };
       });
     }).catch(() => null).then(p => {
-      if (p) {
-        plan = { recipes: p.recipes || [], extras: p.extras || [], week: p.week, starts: p.starts, public: !!p.public };
-        if (!draft) picks = new Set([...plan.recipes, ...plan.extras]);
-        if (p.starts) {
-          const d = new Date(p.starts + "T12:00:00");
-          $("#wk").textContent = "Week of " + d.toLocaleDateString("en-US", { month: "short", day: "numeric" }) + ". ";
-        }
-      }
+      if (p) { T.load({ recipes: p.recipes || [], extras: p.extras || [], week: p.week, starts: p.starts }); weekLabel(p); }
       $("#signin").hidden = signedIn;
       render(); paintInv();
     });
   }
+  // Keep both phones in sync: on focus, coming back to the tab, and every POLL_MS while the page is visible.
+  function refreshNow(force) {
+    if (!signedIn || getting || (!force && document.visibilityState === "hidden") || T.busy) return;
+    getting = true; const st = T.stamp();
+    fetch("/api/plan", { credentials: "same-origin", headers: hdrs(), cache: "no-store" })
+      .then(r => r.ok ? r.json() : null)
+      .then(p => { getting = false; if (p && T.refresh({ recipes: p.recipes || [], extras: p.extras || [], week: p.week, starts: p.starts }, st)) weekLabel(p); })
+      .catch(() => { getting = false; });
+  }
+  setInterval(() => refreshNow(false), POLL_MS);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refreshNow(false); });
+  window.addEventListener("focus", () => refreshNow(false));
+  window.addEventListener("pageshow", e => { if (e.persisted) refreshNow(false); });
 
   document.addEventListener("click", ev => {
     const b = ev.target.closest("button"); if (!b) return;
-    if (b.classList.contains("pick")) {
-      const s = b.closest("[data-slug]").dataset.slug;
-      picks.has(s) ? picks.delete(s) : picks.add(s); saveDraft(); render();
-    } else if (b.classList.contains("unpick")) {
-      picks.delete(b.dataset.slug); saveDraft(); render();
+    if (b.classList.contains("pick") || b.classList.contains("unpick")) {
+      const s = b.dataset.slug || b.closest("[data-slug]").dataset.slug;
+      if (!signedIn) { say("Sign in to add to the week. Both phones see the same list.", 0); needSignIn($("#gsi"), t => { $("#signmsg").textContent = t; }); $("#signin").hidden = false; return; }
+      if (b.classList.contains("unpick") && !on(s)) return;
+      T.toggle(s).then(x => { if (x.ok && x.j.changed !== false) say((on(s) ? "Added " : "Took off ") + title(s) + "."); });
     } else if (b.classList.contains("chip")) {
       filter = b.dataset.f; $$(".chip").forEach(c => c.classList.toggle("on", c === b)); render();
     } else if (b.id === "bar-open" || b.id === "sheet-close") {
       const sh = $("#sheet"), open = b.id === "bar-open" ? sh.hidden : false;
       sh.hidden = !open; $("#bar-open").setAttribute("aria-expanded", String(open));
-    } else if (b.id === "save") save();
-    else if (b.id === "signin-btn") needSignIn($("#gsi"), t => { $("#signmsg").textContent = t; });
+    } else if (b.id === "signin-btn") needSignIn($("#gsi"), t => { $("#signmsg").textContent = t; });
     else if (b.classList.contains("useup")) useUp(b);
   });
-
-  async function save() {
-    if (!signedIn) {
-      say("Sign in to save. Your picks are kept on this phone.");
-      needSignIn($("#gsi2"), say);
-      return;
-    }
-    const diff = planDiff([...picks], plan, D.recipes);
-    if (!diff.add.length && !diff.remove.length) return say("Nothing to change.");
-    $("#save").disabled = true; say("Saving...");
-    let done = 0, fail = [], week = plan.week, last = null;
-    for (const [action, list] of [["add", diff.add], ["remove", diff.remove]]) {
-      for (const slug of list) {
-        const x = await post("/api/plan", { slug, action }).catch(() => ({ ok: false, j: {} }));
-        if (x.ok) { done++; last = x.j.plan || last; week = x.j.week || week; }
-        else fail.push((byslug.get(slug) || { title: slug }).title + (x.j && x.j.error ? " (" + x.j.error + ")" : ""));
-        say(`Saving... ${done} of ${diff.add.length + diff.remove.length}`);
-      }
-    }
-    if (last) plan = { ...plan, recipes: last.recipes, extras: last.extras, week };
-    if (!fail.length) { draft = null; try { localStorage.removeItem("planDraft"); } catch (e) {} }
-    say(fail.length ? `Saved ${done}. Couldn't save: ${fail.join(", ")}. Try again.`
-      : `Saved to ${week}: ${diff.add.length} added${diff.remove.length ? ", " + diff.remove.length + " taken off" : ""}. What’s Cooking and the grocery list update in about a minute.`);
-    render();
-  }
 
   async function useUp(b) {
     const name = b.dataset.name, undo = used.has(low(name));
@@ -260,7 +282,7 @@ ${ov.length ? `<div class=ov>Already buying ${esc(ov.join(", "))} for your picks
     if (!x.ok) return sayInv((x.j && x.j.error) || "Couldn't save. Try again.");
     undo ? used.delete(low(name)) : used.add(low(name));
     store("planUsed", [...used]);
-    sayInv(undo ? `${name} is back in the inventory.` : `${name} is off the inventory. Recipes that needed it moved groups.`);
+    sayInv(undo ? name + " is back in the inventory." : name + " is off the inventory. Recipes that needed it moved groups.");
     paintInv(); render();
   }
 

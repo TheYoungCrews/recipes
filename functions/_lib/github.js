@@ -99,7 +99,9 @@ export async function commitInboxBatch({ token, repo = "TheYoungCrews/recipes", 
 }
 
 /** Add or remove one recipe in the current week's plan file (plans/YYYY-Www.md), one commit. have/unhave also update kitchen/inventory.md. */
-export async function commitPlanEdit({ token, repo = "TheYoungCrews/recipes", branch = "main", slug, item, action, as, night, who, via = "site", today, fetchFn = fetch }) {
+/** week (optional): the week the caller is looking at. If the current week is a different one (the page is stale), nothing is
+    written and it throws status 409 with e.week = the current week, so a tap never lands on, or silently misses, the wrong week. */
+export async function commitPlanEdit({ token, repo = "TheYoungCrews/recipes", branch = "main", slug, item, action, as, night, who, via = "site", today, week = null, fetchFn = fetch }) {
   const haveMode = action === "have" || action === "unhave";
 
   const api = async (path, init = {}) => {
@@ -108,6 +110,9 @@ export async function commitPlanEdit({ token, repo = "TheYoungCrews/recipes", br
     if (!r.ok) { const e = new Error(`github ${r.status} ${path}`); e.status = r.status; throw e; }
     return r.json();
   };
+  const checkWeek = wk => { if (week && wk.week !== week) { const e = new Error("stale week"); e.status = 409; e.staleWeek = true; e.week = wk.week; e.starts = wk.starts; throw e; } };
+  // Crews and Anna tapping at the same second: the ref update fails (409/422, not a fast forward). Re-read the latest
+  // file and re-apply just this one add or remove on top, so nobody's pick is dropped.
   for (let attempt = 0; attempt < 6; attempt++) {
     if (attempt) await new Promise(r => setTimeout(r, 150 * attempt + Math.floor(Math.random() * 200)));   // someone else committed first: re-read and retry
     const head = (await api(`/git/ref/heads/${branch}`)).object.sha;
@@ -117,6 +122,7 @@ export async function commitPlanEdit({ token, repo = "TheYoungCrews/recipes", br
       let names = [];
       try { names = (await api(`/contents/plans?ref=${head}`)).map(f => f.name); } catch (e) { if (e.status !== 404) throw e; }
       const wk = P.pickWeek(names, today), path = `plans/${wk.week}.md`;
+      checkWeek(wk);
       if (!wk.exists) { const e = new Error("no plan this week"); e.status = 409; e.noPlan = true; throw e; }
       const r = P.editHave(dec((await api(`/contents/${path}?ref=${head}`)).content), { action, item });
       const plan = P.readPlan(r.md);
@@ -142,6 +148,7 @@ export async function commitPlanEdit({ token, repo = "TheYoungCrews/recipes", br
     let names = [];
     try { names = (await api(`/contents/plans?ref=${head}`)).map(f => f.name); } catch (e) { if (e.status !== 404) throw e; }
     const wk = P.pickWeek(names, today);
+    checkWeek(wk);
     const path = `plans/${wk.week}.md`;
     const cur = wk.exists ? dec((await api(`/contents/${path}?ref=${head}`)).content) : P.newPlan(wk);
     const kind = as === "extra" || as === "dinner" ? as : (P.DINNER_TYPES.has(P.typeOf(dec(recipe.content))) ? "dinner" : "extra");
@@ -157,18 +164,19 @@ export async function commitPlanEdit({ token, repo = "TheYoungCrews/recipes", br
   throw new Error("could not commit (busy), try again");
 }
 
-/** Read the current week's plan (no commit). */
+/** Read the current week's plan (no commit), at the branch head so a save from a moment ago is always there. */
 export async function readCurrentPlan({ token, repo = "TheYoungCrews/recipes", branch = "main", today, fetchFn = fetch }) {
-
   const api = async path => {
     const r = await fetchFn(`https://api.github.com/repos/${repo}${path}`, { headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json", "user-agent": "blind-tiger-plan" } });
     if (!r.ok) { const e = new Error(`github ${r.status}`); e.status = r.status; throw e; }
     return r.json();
   };
+  const head = (await api(`/git/ref/heads/${branch}`)).object.sha;
   let names = [];
-  try { names = (await api(`/contents/plans?ref=${branch}`)).map(f => f.name); } catch (e) { if (e.status !== 404) throw e; }
+  try { names = (await api(`/contents/plans?ref=${head}`)).map(f => f.name); } catch (e) { if (e.status !== 404) throw e; }
   const wk = P.pickWeek(names, today);
-  const plan = wk.exists ? P.readPlan(dec((await api(`/contents/plans/${wk.week}.md?ref=${branch}`)).content)) : { recipes: [], nights: [], extras: [], on_hand: [] };
+  let plan = { recipes: [], nights: [], extras: [], on_hand: [], serves: "2", add: [], note: "" };
+  if (wk.exists) { const md = dec((await api(`/contents/plans/${wk.week}.md?ref=${head}`)).content); plan = { ...P.readPlan(md), ...P.readMeta(md) }; }
   return { week: wk.week, starts: wk.starts, path: `plans/${wk.week}.md`, exists: wk.exists, ...plan };
 }
 

@@ -185,3 +185,68 @@ print((out / "r" / "index.html").read_text())
   assert.match(list, /data-week-slug="soup"/);
   assert.match(list, /class=wkbtn data-short/);
 });
+
+test("active week: /week/ (groceries.py) and /api/plan (pickWeek) always pick the same week, never last week's plan", () => {
+  const days = ["2026-11-01", "2026-11-03", "2026-11-08", "2026-11-15", "2026-11-29", "2026-12-05", "2026-12-12", "2026-12-13", "2026-12-16", "2026-12-23", "2027-01-02"];
+  const fileSets = [["2026-W45.md", "2026-W46.md"], ["2026-W49.md"], ["2026-W49.md", "2026-W51.md"], ["2026-W50.md"], []];
+  for (const files of fileSets) {
+    const got = JSON.parse(execFileSync("python3", ["-c", "import sys, json, datetime, pathlib, tempfile\nsys.path.insert(0, '_system/scripts')\nimport groceries as G\nd = pathlib.Path(tempfile.mkdtemp()); (d / 'plans').mkdir()\nfiles, days = json.load(sys.stdin)\nfor f in files: (d / 'plans' / f).write_text('---\\nweek: ' + f[:-3] + '\\nstarts: 2026-01-01\\nrecipes: []\\n---\\n')\nG.ROOT = d\nG.staples = lambda: []\nout = {}\nfor x in days:\n  pk = G.pick_week(datetime.date.fromisoformat(x)); g = G.build(today=datetime.date.fromisoformat(x), inv=[]); out[x] = [pk['week'], pk['starts'], pk['exists'], g['week'], g['exists'], len(g['meals'])]\nprint(json.dumps(out))"],
+      { encoding: "utf8", cwd: root, input: JSON.stringify([files, days]) }));
+    for (const d of days) {
+      const js = pickWeek(files, d);
+      assert.deepEqual(got[d].slice(0, 3), [js.week, js.starts, js.exists], files.join(",") + " " + d);
+      assert.deepEqual(got[d].slice(3, 5), [js.week, js.exists]);
+      if (!js.exists) assert.equal(got[d][5], 0);   // no file yet: an empty week, not the last plan
+    }
+  }
+  // The Dec 12 bug: only W49 on disk, Saturday Dec 12. Both sides must say W50 (empty), not W49.
+  assert.deepEqual(pickWeek(["2026-W49.md"], "2026-12-12"), { week: "2026-W50", starts: "2026-12-07", exists: false });
+});
+
+test("/api/plan with week: a stale page gets 409 and nothing is written; the right week saves", async () => {
+  const g = fakeGit({ "plans/2026-W50.md": "---\nweek: 2026-W50\nstarts: 2026-12-07\nrecipes: [french-onion-chicken-pot-pie]\nnights: [any]\nextras: []\n---\n", "recipes/french-onion-chicken-pot-pie.md": "---\ntype: main\n---\n" });
+  await assert.rejects(commitPlanEdit({ token: "x", repo: "o/r", slug: "french-onion-chicken-pot-pie", action: "remove", week: "2026-W49", who: "crews", today: "2026-12-12", fetchFn: g.fetchFn }),
+    e => e.status === 409 && e.staleWeek && e.week === "2026-W50");
+  assert.ok(!g.calls.some(c => c[0] !== "GET"));
+  const r = await commitPlanEdit({ token: "x", repo: "o/r", slug: "french-onion-chicken-pot-pie", action: "remove", week: "2026-W50", who: "crews", today: "2026-12-12", fetchFn: g.fetchFn });
+  assert.equal(r.changed, true); assert.deepEqual(r.plan.recipes, []);
+  await assert.rejects(commitPlanEdit({ token: "x", repo: "o/r", item: "thyme", action: "have", week: "2026-W49", who: "crews", today: "2026-12-12", fetchFn: g.fetchFn }), e => e.status === 409 && e.staleWeek);
+  const env = { GITHUB_TOKEN: "x", RECIPE_API_KEYS: "anna=" + "a".repeat(32), SESSION_SECRET: "s".repeat(32) };
+  const mk = body => new Request("https://x/api/plan", { method: "POST", headers: { "content-type": "application/json", authorization: "Bearer " + "a".repeat(32) }, body: JSON.stringify(body) });
+  assert.equal((await onRequestPost({ request: mk({ slug: "soup", action: "remove", week: "last week" }), env })).status, 400);
+});
+
+test("two phones tapping at the same second: each add re-applies on top of the other, nothing dropped", async () => {
+  let file = "---\nweek: 2026-W51\nstarts: 2026-12-14\nrecipes: []\nnights: []\nextras: []\n---\n", head = 1, pending = [];
+  const fetchFn = async (url, init = {}) => {
+    const p = url.replace("https://api.github.com/repos/o/r", ""), m = init.method || "GET";
+    const ok = b => new Response(JSON.stringify(b), { status: 200 });
+    if (p.startsWith("/git/ref/")) return ok({ object: { sha: "h" + head } });
+    if (p.startsWith("/git/commits/")) return ok({ tree: { sha: "t" } });
+    if (p.startsWith("/contents/plans?")) return ok([{ name: "2026-W51.md" }]);
+    if (p.startsWith("/contents/plans/2026-W51.md")) return ok({ content: Buffer.from(file).toString("base64") });
+    if (p.startsWith("/contents/recipes/")) return ok({ content: Buffer.from("---\ntype: main\n---\n").toString("base64") });
+    if (p === "/git/trees") return ok({ sha: "t:" + JSON.parse(init.body).tree[0].content });
+    if (p === "/git/commits") { const b = JSON.parse(init.body); return ok({ sha: b.tree + "|" + b.parents[0] }); }
+    if (p.startsWith("/git/refs/")) {
+      const [tree, parent] = JSON.parse(init.body).sha.split("|");
+      if (parent !== "h" + head) return new Response("{}", { status: m === "PATCH" && head % 2 ? 409 : 422 });   // not a fast forward
+      file = tree.slice(2); head++; await new Promise(r => setTimeout(r, 5)); return ok({});   // the ref moves atomically, like GitHub
+    }
+    return new Response("{}", { status: 500 });
+  };
+  const [a, b] = await Promise.all([
+    commitPlanEdit({ token: "x", repo: "o/r", slug: "gochujang-beef-bowls", action: "add", week: "2026-W51", who: "anna", today: "2026-12-13", fetchFn }),
+    commitPlanEdit({ token: "x", repo: "o/r", slug: "miso-sablefish", action: "add", week: "2026-W51", who: "crews", today: "2026-12-13", fetchFn }),
+  ]);
+  assert.equal(a.changed && b.changed, true);
+  assert.deepEqual(readPlan(file).recipes.sort(), ["gochujang-beef-bowls", "miso-sablefish"]);
+});
+
+test("GET /api/plan reads at the branch head and returns serves, add and the note for the live /week/", async () => {
+  const { readCurrentPlan } = await import("../../functions/_lib/github.js");
+  const g = fakeGit({ "plans/2026-W51.md": "---\nweek: 2026-W51\nstarts: 2026-12-14\nserves: 4\nrecipes: [soup]\nnights: [mon]\nextras: []\non_hand: [thyme]\nadd: [sourdough]\n---\nBig pot.\n" });
+  const r = await readCurrentPlan({ token: "x", repo: "o/r", today: "2026-12-13", fetchFn: g.fetchFn });
+  assert.deepEqual(r, { week: "2026-W51", starts: "2026-12-14", path: "plans/2026-W51.md", exists: true, recipes: ["soup"], nights: ["mon"], extras: [], on_hand: ["thyme"], serves: "4", add: ["sourdough"], note: "Big pot." });
+  assert.ok(g.calls.some(c => c[1].includes("?ref=h1")));
+});

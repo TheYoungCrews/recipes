@@ -44,8 +44,9 @@ def entry(r):
 
 def headers():
     """Cloudflare Pages _headers for the JSON, markdown and RSS exports."""
-    hdr = "".join(f"/{f}\n  Cache-Control: public, max-age=300\n  Access-Control-Allow-Origin: *\n" for f in ("recipes.json", "recipes-index.json", "llms.txt", "openapi.json", "week.json", "week.md"))
-    hdr += "/r/*\n  Cache-Control: public, max-age=300\n  Access-Control-Allow-Origin: *\n/r/*.md\n  Content-Type: text/markdown; charset=utf-8\n/week.md\n  Content-Type: text/markdown; charset=utf-8\n/week/*\n  Cache-Control: public, max-age=300\n/cocktails/*\n  Cache-Control: public, max-age=300\n"
+    hdr = "".join(f"/{f}\n  Cache-Control: public, max-age=300\n  Access-Control-Allow-Origin: *\n" for f in ("recipes.json", "recipes-index.json", "llms.txt", "openapi.json"))
+    hdr += "".join(f"/{f}\n  Cache-Control: public, max-age=0, must-revalidate\n  Access-Control-Allow-Origin: *\n" for f in ("week.json", "week.md"))   # the live plan: always revalidate
+    hdr += "/r/*\n  Cache-Control: public, max-age=300\n  Access-Control-Allow-Origin: *\n/r/*.md\n  Content-Type: text/markdown; charset=utf-8\n/week.md\n  Content-Type: text/markdown; charset=utf-8\n/week/*\n  Cache-Control: public, max-age=0, must-revalidate\n/cocktails/*\n  Cache-Control: public, max-age=300\n"
     hdr += "/groceries.txt\n  Content-Type: text/plain; charset=utf-8\n  Cache-Control: no-cache\n  Access-Control-Allow-Origin: *\n"   # Sync Groceries Shortcut feed
     hdr += '/sync-groceries.shortcut\n  Content-Type: application/octet-stream\n  Content-Disposition: attachment; filename="Sync Groceries.shortcut"\n  Cache-Control: public, max-age=300\n'
     hdr += "/feed.xml\n  Content-Type: application/rss+xml; charset=utf-8\n  Cache-Control: public, max-age=300\n  Access-Control-Allow-Origin: *\n"

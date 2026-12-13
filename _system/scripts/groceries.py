@@ -267,23 +267,32 @@ def plans():
         if fm: out.append((f, fm, body))
     return out
 
-def current(today=None):
-    """The plan whose week contains today; else the next upcoming one; else the latest past one.
-    Sunday is planning day: from Sunday on (New York time), the week starting tomorrow is current,
-    and if it has no plan yet there is no current plan."""
+def pick_week(today=None):
+    """The week /week/ and POST /api/plan both work on (same rule as pickWeek in functions/_lib/plan.js):
+    Sunday is planning day, so from Sunday on (New York time) it is the week starting tomorrow. Then the plan whose
+    week contains today, else the next upcoming plan, else this (empty) week. Never an older plan.
+    Returns {week, starts, exists, plan} where plan is (file, fm, body) or None."""
     if today is None:
         from zoneinfo import ZoneInfo
         today = datetime.datetime.now(ZoneInfo("America/New_York")).date()
-    sunday = today.weekday() == 6
-    if sunday: today += datetime.timedelta(days=1)
-    ps = plans()
-    if not ps: return None
-    def start(p): return datetime.date.fromisoformat(p[1]["starts"])
+    if today.weekday() == 6: today += datetime.timedelta(days=1)
+    def start(p): y, w = p[0].stem.split("-W"); return datetime.date.fromisocalendar(int(y), int(w), 1)
+    ps = sorted([p for p in plans() if re.fullmatch(r"\d{4}-W\d{2}", p[0].stem)], key=start)
     for p in ps:
-        if start(p) <= today <= start(p) + datetime.timedelta(days=6): return p
+        if start(p) <= today <= start(p) + datetime.timedelta(days=6): return {"week": p[0].stem, "starts": start(p).isoformat(), "exists": True, "plan": p}
     up = [p for p in ps if start(p) > today]
-    if up: return min(up, key=start)
-    return None if sunday else max(ps, key=start)
+    if up: return {"week": up[0][0].stem, "starts": start(up[0]).isoformat(), "exists": True, "plan": up[0]}
+    y, w, _ = today.isocalendar(); mon = datetime.date.fromisocalendar(y, w, 1)
+    return {"week": f"{y}-W{w:02d}", "starts": mon.isoformat(), "exists": False, "plan": None}
+
+def empty_plan(week, starts):
+    """A week with no plan file yet: nothing planned (never last week's plan)."""
+    fm = {"week": week, "starts": starts, "serves": "2", "recipes": [], "nights": [], "extras": [], "on_hand": [], "add": []}
+    return (ROOT / "plans" / f"{week}.md", fm, "")
+
+def current(today=None):
+    """The current plan (pick_week), or None when that week has no plan file yet."""
+    return pick_week(today)["plan"]
 
 def load_recipes():
     rs = {}
@@ -311,9 +320,13 @@ def validate(f, fm, rs):
     return errs
 
 def build(plan=None, today=None, inv=None):
-    p = plan or current(today)
-    if not p: return None
-    f, fm, body = p
+    """The grocery list for a plan (default: the current week, empty if it has no file yet).
+    _system/web/week-live.js does the same in the browser; _system/tests/week-live.test.mjs checks they agree."""
+    exists = True
+    if plan is None:
+        pk = pick_week(today); exists = pk["exists"]
+        plan = pk["plan"] or empty_plan(pk["week"], pk["starts"])
+    f, fm, body = p = plan
     rs = load_recipes(); errs = validate(f, fm, rs)
     if errs: raise ValueError("; ".join(errs))
     st = staples(); inv = inventory() if inv is None else inv; on_hand = [x for x in fm.get("on_hand") or [] if x.strip()]
@@ -326,9 +339,9 @@ def build(plan=None, today=None, inv=None):
         return next((s for s in inv if matches(e["name"], s)), None) or (
             ", ".join(next(s for s in inv if matches(x, s)) for x in parts) if len(parts) > 1 and all(any(matches(x, s) for s in inv) for x in parts) else None)
     entries, skipped_staples, skipped_onhand, skipped_inv, meals = [], [], [], [], []
-    nights = fm.get("nights") or ["any"] * len(fm["recipes"])
+    nights = fm.get("nights") or ["any"] * len(fm.get("recipes") or [])
     extras = fm.get("extras") or []
-    for slug, night in list(zip(fm["recipes"], nights)) + [(x, "extra") for x in extras]:
+    for slug, night in list(zip(fm.get("recipes") or [], nights)) + [(x, "extra") for x in extras]:
         rfm, rbody = rs[slug]
         meals.append({"slug": slug, "title": rfm.get("title", slug), "night": NIGHTS.get(night, "Any night" if night != "extra" else "Anytime"),
                       "kind": "extra" if night == "extra" else "dinner", "serves": rfm.get("serves", ""), "time_minutes": rfm.get("time_minutes", "")})
@@ -364,7 +377,7 @@ def build(plan=None, today=None, inv=None):
         have += [{"line": i["line"], "on_hand": o} for i in got] or [{"line": o, "on_hand": o}]
     in_house = [{"line": i["line"], "short": short_name(i["item"], i["key"], names), "inventory": ", ".join(sorted({e["inventory"] for e in skipped_inv if have_key(e["name"]) == have_key(i["item"])}))}
                 for i in merge(skipped_inv)]   # lines kitchen/inventory.md took off the list
-    return {"week": fm["week"], "starts": fm["starts"], "serves": fm.get("serves", "2"), "plan_file": f"plans/{f.name}",
+    return {"week": fm["week"], "starts": fm["starts"], "serves": fm.get("serves", "2"), "plan_file": f"plans/{f.name}", "exists": exists,
             "meals": meals, "on_hand": fm.get("on_hand") or [], "note": body.strip(),
             "sections": [{"section": s, "items": [i["line"] for i in grouped[s]]} for s in SECTIONS if grouped[s]],
             "optional": [i["line"] for i in optional], "staples_assumed": check, "have": have, "in_house": in_house,
