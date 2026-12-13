@@ -172,3 +172,4 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - white miso
 - gruyère
 - sheet cold thawed puff pastry
+- sake
