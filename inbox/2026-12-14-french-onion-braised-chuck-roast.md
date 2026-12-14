@@ -1,4 +1,6 @@
 ---
+filed_to: recipes/french-onion-braised-chuck-roast-2.md
+filed_at: 2026-12-14
 title: French Onion Braised Chuck Roast
 slug: french-onion-braised-chuck-roast
 type: main
