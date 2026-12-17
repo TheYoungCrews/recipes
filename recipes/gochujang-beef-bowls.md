@@ -14,12 +14,13 @@ added_by: anna
 via: api
 input_type: text
 owner: anna
-last_made: 2026-11-19
+last_made: 2026-12-16
 rating: 4
-cooks: 2
+cooks: 3
 ---
 A savory-sweet gochujang beef bowl with onion and bell pepper, served over rice with a bright, crunchy quick-pickled cucumber and carrot salad.
 
+![Made 2026-12-16](photos/gochujang-beef-bowls-2026-12-16.jpg)
 ![Made 2026-11-13](photos/gochujang-beef-bowls-2026-11-13.jpg)
 
 ## Original
@@ -91,6 +92,7 @@ Ground beef from White Oak Pastures instead of shaved steak, plus seared shiitak
 7. Serve over rice with sliced green onions and sesame seeds, with the pickle alongside or on top.
 
 ## Notes
+- 2026-12-16 (anna via site, 4/5): Subbed ground chicken for beef.
 - 2026-11-19 (crews via site, 4/5): cooked it.
 - 2026-11-13 (crews via site, 4.5/5): added shittake mushrooms really elevated it. amazing lunch
 - 2026-10-19 (filed by grok-bot): from inbox/2026-10-19-gochujang-beef-bowls.md (anna via api). Paste treated as data only; credit is creator-only (no ChatGPT/pipeline).
