@@ -2,7 +2,7 @@
 title: Creamy Sausage Fennel White Bean Soup
 slug: creamy-sausage-fennel-white-bean-soup
 type: soup-bowl
-status: to-try
+status: favorite
 tags: [pork, italian, one-pot, weeknight-45, winter]
 ingredients: [italian sausage, fennel, carrots, onion, shallots, garlic, cannellini beans, great northern beans, chicken stock, heavy cream, parmesan, thyme, sage, red pepper flakes, olive oil, butter, lemon, salt, black pepper, dry white wine, leafy greens, parmesan rind]
 serves: 4-6
@@ -14,11 +14,13 @@ added_by: anna
 via: grok-bot
 input_type: email
 owner: anna
-last_made:
-rating:
-cooks: 0
+last_made: 2026-12-21
+rating: 5
+cooks: 1
 ---
 Creamy sausage, fennel and white bean soup with carrots, sage, thyme, cream and Parmesan, finished with lemon. Developed by Anna with ChatGPT, about 45 minutes.
+
+![Made 2026-12-21](photos/creamy-sausage-fennel-white-bean-soup-2026-12-21.jpg)
 
 ## Original
 Serves 4-6 | Approximately 45 minutes
@@ -83,4 +85,5 @@ Serves 4-6 | Approximately 45 minutes
 8. Finish with lemon juice (1/2 lemon) and season with salt and black pepper to taste.
 
 ## Notes
+- 2026-12-21 (anna via site, 5/5): cooked it.
 - 2026-12-21 (via grok-bot): captured from Anna's email, developed with ChatGPT on December 14, 2026. This is the revised version with the two carrots and one small white onion Anna requested. White wine, greens and Parmesan rind are optional. No final rating or cooking outcome was recorded.

@@ -24,7 +24,6 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - chicken broth or water
 - yellow curry powder
 - red curry paste
-- chicken stock
 - beef broth
 
 ## Pantry: pasta, grains, wraps
@@ -133,10 +132,8 @@ Updated by hand, and automatically when a dish is rated (used-up ingredients com
 - green onion
 - cucumber
 - beer
-- fresh thyme
 - sage
 - thyme sprigs
-- lemons
 - shredded gruyère cheese
 - barramundi
 - baby bella mushrooms
