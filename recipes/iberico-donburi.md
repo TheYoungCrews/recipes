@@ -2,7 +2,7 @@
 title: Ibérico Donburi
 slug: iberico-donburi
 type: main
-status: to-try
+status: made
 tags: [pork, japanese, stovetop, weeknight-30, make-ahead]
 ingredients: [pork belly, rice, egg yolks, salt, scallions, liquid aminos, mirin, sake, sugar, garlic, ginger]
 serves: 2
@@ -16,9 +16,14 @@ via: muse
 input_type: web-page
 owner: "@eat.campogrande"
 credit: "Campo Grande"
+rating: 4
+last_made: 2026-12-21
+cooks: 1
 ---
 
 Seared Ibérico abanico glazed in a soy, mirin and sake donburi sauce over rice with a soy-marinated yolk (Campo Grande, @eat.campogrande). The yolk needs a 2-3 hour head start; the rest is 25 minutes.
+
+![Made 2026-12-21](photos/iberico-donburi-2026-12-21.jpg)
 
 ## Original
 
@@ -67,6 +72,7 @@ Swapped Ibérico abanico for raw pork belly (Whole Foods meat counter) and soy s
 5. Bowl the warm rice (2 cups), top with the glazed pork belly, scallions and a marinated yolk, and spoon extra sauce over. Mix before eating.
 
 ## Notes
+- 2026-12-21 (anna via site, 4/5): cooked it.
 
 - 2026-12-12 (via muse): captured, sent by crews.
 - 2026-12-13: Swapped Ibérico abanico for Whole Foods raw pork belly in Our version (Merchants Walk did not carry Campo Grande).
