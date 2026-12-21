@@ -2,7 +2,7 @@
 title: Brown Butter Banana Walnut Bread
 slug: brown-butter-banana-walnut-bread
 type: breakfast
-status: to-try
+status: favorite
 tags: [egg, american, weekend-project, winter]
 ingredients: [bananas, butter, light brown sugar, eggs, vanilla extract, banana liqueur, sour cream, greek yogurt, all-purpose flour, baking soda, salt, cinnamon, nutmeg, walnuts, flaky salt]
 serves: 1 loaf
@@ -14,11 +14,13 @@ added_by: anna
 via: grok-bot
 input_type: email
 owner: anna
-last_made:
-rating:
-cooks: 0
+last_made: 2026-12-21
+rating: 5
+cooks: 1
 ---
 Brown butter banana bread with toasted walnuts, cinnamon and a little optional banana liqueur, developed by Anna with ChatGPT. Baked at 350°F for 45-60 minutes.
+
+![Made 2026-12-21](photos/brown-butter-banana-walnut-bread-2026-12-21.jpg)
 
 ## Original
 Yield: 1 loaf | Oven: 350°F | Bake time: 45-60 minutes
@@ -85,4 +87,5 @@ Optional topping:
 9. Cool in the pan for 15 minutes, then transfer to a wire rack.
 
 ## Notes
+- 2026-12-21 (anna via site, 5/5): cooked it.
 - 2026-12-21 (via grok-bot): captured from Anna's email, developed with ChatGPT on December 16, 2026, using two ripe bananas. The banana liqueur is an optional boost to banana flavor. Anna began browning the butter during the cooking discussion; no final rating or outcome was recorded. Distinct from Yogurt Banana Bread. Bake time 45-60 minutes; total time not given, so time_minutes left blank.
