@@ -2,7 +2,7 @@
 title: Pasta all'Amatriciana
 slug: pasta-all-amatriciana
 type: main
-status: to-try
+status: retired
 tags: [pork, italian, stovetop, weeknight-45]
 ingredients: [bucatini, rigatoni, guanciale, canned tomatoes, pecorino romano, red pepper flakes, black pepper, salt]
 serves: 2
@@ -60,3 +60,4 @@ Classic Roman amatriciana: crisp guanciale, hand-crushed tomatoes, Pecorino Roma
 
 ## Notes
 - 2026-12-22 (grok-bot): added at Crews's request (relayed by Ashby) for an authentic Roman amatriciana. Classic Roman style: guanciale, hand-crushed whole peeled tomatoes, Pecorino Romano, chili; no onion, no garlic, no wine. Distinct from Bucatini Amatriciana (bucatini-amatriciana-with-a-28-ounce-can-of-tomatoes), the household version from December 2024 that uses onion, garlic, white wine and a 28 oz can. Serves 2 and time (about 35 minutes) are estimates; not yet cooked.
+- **2026-12-22 (Crews):** Retired in favor of keeping only the household Bucatini Amatriciana (`bucatini-amatriciana-with-a-28-ounce-can-of-tomatoes`).
