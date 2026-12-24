@@ -10,7 +10,7 @@ BOTTLES = [
     ("cynar", "Cynar", "amari"), ("campari", "Campari", "amari"), ("aperol", "Aperol", "amari"), ("amaro-nonino", "Amaro Nonino", "amari"),
     ("amaro-montenegro", "Amaro Montenegro", "amari"), ("fernet-branca", "Fernet-Branca", "amari"), ("sapelo-aperitivo", "Sapelo Aperitivo", "amari"),
     ("sweet-vermouth", "Sweet vermouth", "amari"), ("dry-vermouth", "Dry vermouth", "amari"), ("blanco-vermouth", "Blanco vermouth", "amari"),
-    ("cocchi-americano", "Cocchi Americano", "amari"), ("chamberyzette", "Chambéryzette", "amari"),
+    ("cocchi-americano", "Cocchi Americano", "amari"), ("chamberyzette", "Chambéryzette", "amari"), ("lillet-blanc", "Lillet Blanc", "amari"),
     ("st-germain", "St-Germain", "liqueurs"), ("orange-liqueur", "Orange liqueur", "liqueurs"), ("licor-43", "Licor 43", "liqueurs"),
     ("coffee-liqueur", "Coffee liqueur", "liqueurs"), ("banana-liqueur", "Banana liqueur", "liqueurs"), ("pear-liqueur", "Pear liqueur", "liqueurs"),
     ("maraschino", "Maraschino", "liqueurs"), ("creme-de-cassis", "Crème de cassis", "liqueurs"), ("creme-de-mure", "Crème de mûre", "liqueurs"),
@@ -29,6 +29,7 @@ RULES = [
     # bottles
     (r"chamb[eé]ryzette|strawberry vermouth", "chamberyzette"),
     (r"cocchi americano", "cocchi-americano"),
+    (r"lillet", "lillet-blanc"),
     (r"blanco vermouth|mata blanco|bianco vermouth", "blanco-vermouth"),
     (r"dry vermouth|extra dry|dry white vermouth|noilly prat|dolin dry", "dry-vermouth"),
     (r"sweet vermouth|red vermouth|vermut rojo|punt e mes|carpano|cocchi storico|cocchi di torino|bitter sweet vermouth", "sweet-vermouth"),
