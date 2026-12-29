@@ -1,6 +1,6 @@
 # Home bar
 
-Agents: cocktail briefs use only these unless marked "buy". Fill in with what's actually on the shelf. Updated 2026-12-11.
+Agents: cocktail briefs use only these unless marked "buy". Fill in with what's actually on the shelf. Updated 2026-12-29.
 
 ## Spirits
 - bourbon (Wild Turkey Rare Breed)
@@ -28,6 +28,20 @@ Agents: cocktail briefs use only these unless marked "buy". Fill in with what's 
 - Chambord
 - St-Germain
 - blanco vermouth (Mata Blanco)
+- Cocchi Americano
+
+## Fortified wine
+- tawny port (Martinez 10 Year)
+- Madeira (Blandy's Duke of Clarence, rich Malmsey-style)
+
+## Wine
+- Crémant d'Alsace Brut (Anne de K)
+- Cava Blanc de Blancs (Conde de Caralt)
+- Rioja Reserva (La Rioja Alta Viña Ardanza)
+- Getariako Txakolina (Amats)
+- Pinot Gris, Alsace (Anne de K)
+- Pouilly-Fuissé 1er Cru "Pouilly" (M Dutron)
+- Monthelie "Les Sous-Roches" 2023 (Domaine Gérard Boyer)
 
 ## Bitters / syrups / mixers
 - angostura bitters
