@@ -337,6 +337,8 @@ def render(items, staples, root):
     email_src = SITE / "email"
     if email_src.exists():
         shutil.copytree(email_src, out / "email", dirs_exist_ok=True)
+    if (SITE / "audio").exists():   # podcast-style audio rundowns
+        shutil.copytree(SITE / "audio", out / "audio", dirs_exist_ok=True)
     banner = "data:image/jpeg;base64," + base64.b64encode((SITE/"banner-web.jpg").read_bytes()).decode()
     season = SEASONS[datetime.date.today().month]
     live = [r for r in items if r["status"] != "retired"]
