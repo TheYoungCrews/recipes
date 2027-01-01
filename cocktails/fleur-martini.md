@@ -59,6 +59,8 @@ A floral gin, Lillet Blanc and St-Germain freezer batch with no citrus juice, se
 4. **As a martini:** Pour about 3 oz ice cold into a martini glass and garnish with a lemon peel.
 5. **As a Fleur Royale:** Pour about 2.5 oz into a Flute and top with cava.
 
+Single drink, stirred over ice: 1.75 oz gin, 0.75 oz Lillet Blanc, 0.5 oz St-Germain, 1 dash orange bitters and a tiny pinch of salt. Stir over ice, strain into a chilled martini glass and garnish with a lemon peel. Top with cava in a Flute for a single Fleur Royale.
+
 This batch has more St-Germain than our Christmas Martini, whose first batch with 16 oz of gin tasted too sweet and needed 21 oz of gin, so it likely runs sweet. The Royale dries it out. For the martini version, stir in about 1/2 oz extra gin per glass over ice.
 
 Next time, try about 600 g gin, 180 g Lillet Blanc, 100 g St-Germain and 120 g salted water.
