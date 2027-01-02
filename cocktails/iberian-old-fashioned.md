@@ -22,6 +22,8 @@ cooks: 1
 ---
 A split-base Old Fashioned of Rare Breed Rye and Planteray 5 rum, sweetened with tawny port from Portugal and Licor 43 from Spain, with Aztec chocolate and Angostura bitters. The port adds nutty, dried-fig depth. Poured over a big cube with an orange peel.
 
+![Iberian Old Fashioned](photos/iberian-old-fashioned-2027-01-01.jpg)
+
 Subs: any rye or bourbon works, ideally 100 to 115 proof so it holds up to the port and rum (Rare Breed Rye is about 112). Any aged rum in the 80 to 100 proof range works too, like Appleton, El Dorado or Doorly's. Lighter or softer spirits make a sweeter drink.
 
 ## Original
